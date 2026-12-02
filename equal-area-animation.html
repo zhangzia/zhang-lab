@@ -54,6 +54,74 @@
            border-radius: 10px; padding: 12px 16px; }
   .model code { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 15.5px; }
   footer { color: var(--muted); font-size: 13px; padding: 26px 20px 30px; }
+  .swing-view {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(264px, 28%);
+    gap: 12px;
+    align-items: stretch;
+  }
+  .rotor-panel {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--panel);
+  }
+  .rotor-panel h2 { margin: 0 0 8px; }
+  .rotor-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .rotor-unit { --rotor-color: #005a43; min-width: 0; text-align: center; }
+  .rotor-unit.reference { --rotor-color: #0b62b5; }
+  .rotor-label { display: block; color: var(--rotor-color); font-size: 13px; font-weight: 700; }
+  .rotor-dial {
+    display: grid;
+    place-items: center;
+    width: clamp(72px, 100%, 106px);
+    aspect-ratio: 1;
+    margin: 13px auto 11px;
+    border: 2px solid #aab9b4;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .rotor-wheel {
+    position: relative;
+    width: 78%;
+    aspect-ratio: 1;
+    border: 2px solid var(--rotor-color);
+    border-radius: 50%;
+    background: linear-gradient(to bottom, var(--rotor-color) 0 48%, #f7faf8 48%);
+  }
+  .rotor-wheel::before {
+    content: "";
+    position: absolute;
+    inset: 9% 41% auto;
+    height: 18%;
+    background: white;
+    border-radius: 50%;
+  }
+  .rotor-wheel::after {
+    content: "";
+    position: absolute;
+    inset: 42%;
+    border: 1px solid var(--rotor-color);
+    border-radius: 50%;
+    background: white;
+  }
+  .rotor-frequency {
+    display: block;
+    font-size: 15px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .rotor-difference { margin: 13px 0 0; font-size: 14px; font-weight: 650; min-height: 3em; }
+  .rotor-caption { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
+  @media (max-width: 780px) {
+    .swing-view { grid-template-columns: 1fr; }
+    .rotor-pair { max-width: 320px; }
+    .rotor-difference { min-height: 0; }
+  }
   /* Match the lab’s learning modules while keeping the two energy areas distinct. */
   :root { --ink: #18352d; --muted: #5a5c5b; --line: #dce3de; --panel: #f3f6f2; --accent: #005a43; }
   header { padding-top: 26px; }
@@ -121,7 +189,8 @@
     <span>P<sub>e</sub> = <b id="rPe">–</b></span>
   </div>
 
-  <div class="figure">
+  <div class="swing-view">
+    <div class="figure">
     <canvas id="cPd" height="360" role="img" aria-label="Power-angle diagram with accelerating and decelerating areas"></canvas>
     <div class="legend">
       <span><i class="sw" style="background:var(--acc-fill);border:1px solid var(--acc)"></i>A<sub>acc</sub> gained</span>
@@ -132,6 +201,24 @@
       <span><i class="ln" style="border-top:4px solid var(--post)"></i>Post-fault: one line</span>
       <span><i class="ln" style="border-top:2px dashed #555"></i>P<sub>m</sub> = 0.8 pu</span>
     </div>
+    </div>
+    <aside class="rotor-panel" aria-labelledby="rotor-title">
+      <h2 id="rotor-title">Rotor speed</h2>
+      <div class="rotor-pair">
+        <div class="rotor-unit">
+          <span class="rotor-label">Generator rotor</span>
+          <div class="rotor-dial" aria-hidden="true"><div class="rotor-wheel" id="generator-wheel"></div></div>
+          <span class="rotor-frequency" id="generator-frequency">60.00 Hz</span>
+        </div>
+        <div class="rotor-unit reference">
+          <span class="rotor-label">Grid reference</span>
+          <div class="rotor-dial" aria-hidden="true"><div class="rotor-wheel" id="grid-wheel"></div></div>
+          <span class="rotor-frequency">60.00 Hz</span>
+        </div>
+      </div>
+      <p class="rotor-difference" id="rotor-difference">Same electrical speed</p>
+      <p class="rotor-caption">Rotation is slowed for viewing. The generator’s angle relative to the grid is δ. The grid holds its speed in this model.</p>
+    </aside>
   </div>
   <div class="grid2">
     <div class="figure"><canvas id="cSpeed" height="270" role="img" aria-label="Relative rotor speed versus time"></canvas></div>
@@ -381,9 +468,25 @@
     else if (S.runaway) { s.className = 'status unstable'; s.textContent = 'UNSTABLE: Aacc is larger than all the Adec available before δu. The rotor passes δu and slips a pole.'; }
     else { s.className = 'status stable'; s.textContent = 'STABLE: Adec matches Aacc before δu. The rotor swings back and settles (damping after the first swing).'; }
   }
+  function updateRotors(i) {
+    // Slow the common rotation while preserving the model’s actual phase difference.
+    const gridAngle = 360 * 5 * sim.t[i];
+    const generatorAngle = gridAngle + deg(sim.d[i]);
+    el('grid-wheel').style.transform = 'rotate(' + (-gridAngle) + 'deg)';
+    el('generator-wheel').style.transform = 'rotate(' + (-generatorAngle) + 'deg)';
+
+    const differenceHz = sim.w[i] / (2 * Math.PI);
+    el('generator-frequency').textContent = ((ws + sim.w[i]) / (2 * Math.PI)).toFixed(2) + ' Hz';
+    const roundedDifference = Math.abs(differenceHz).toFixed(2);
+    el('rotor-difference').textContent = roundedDifference === '0.00'
+      ? 'Same electrical speed'
+      : 'Generator ' + (differenceHz > 0 ? 'faster' : 'slower') + ' by ' + roundedDifference + ' Hz';
+  }
+
   function render() {
     const i = Math.min(idx, sim.endIdx);
     drawPd(i); drawSpeed(i); drawBars(i);
+    updateRotors(i);
     timeS.value = sim.t[i].toFixed(3); el('timeOut').textContent = sim.t[i].toFixed(3) + ' s';
     el('rStage').textContent = stageText(i);
     el('rDelta').textContent = deg(sim.d[i]).toFixed(1) + '°';
