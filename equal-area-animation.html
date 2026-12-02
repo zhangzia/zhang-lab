@@ -16,7 +16,7 @@
   body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
          color: var(--ink); background: var(--bg); line-height: 1.5; }
   .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 4px 8px; }
-  header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header, main, footer { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
   header { padding-top: 22px; }
   .crumb { font-size: 14px; color: var(--muted); }
   .crumb a { color: var(--accent); text-decoration: none; } .crumb a:hover { text-decoration: underline; }
@@ -44,8 +44,6 @@
   .readout b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .figure { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
   canvas { display: block; width: 100%; }
-  .grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin-top: 12px; }
-  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); padding: 6px 6px 2px; }
   .sw { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
   .ln { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 6px; }
@@ -56,17 +54,22 @@
   footer { color: var(--muted); font-size: 13px; padding: 26px 20px 30px; }
   .swing-view {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(264px, 28%);
-    gap: 12px;
-    align-items: stretch;
+    grid-template-columns: minmax(225px, 1fr) minmax(430px, 2.55fr) minmax(224px, 1fr);
+    grid-template-areas: "motion diagram energy";
+    align-items: start;
+    gap: 14px;
   }
-  .rotor-panel {
+  .power-panel { grid-area: diagram; min-width: 0; }
+  .rotor-panel { grid-area: motion; }
+  .energy-panel { grid-area: energy; }
+  .rotor-panel, .energy-panel {
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 14px;
     background: var(--panel);
   }
-  .rotor-panel h2 { margin: 0 0 8px; }
+  .swing-view h2 { margin: 0 0 12px; font-size: 22px; }
+  .power-panel h2 { margin: 5px 7px 6px; }
   .rotor-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -74,52 +77,40 @@
   }
   .rotor-unit { --rotor-color: #005a43; min-width: 0; text-align: center; }
   .rotor-unit.reference { --rotor-color: #0b62b5; }
-  .rotor-label { display: block; color: var(--rotor-color); font-size: 13px; font-weight: 700; }
-  .rotor-dial {
-    display: grid;
-    place-items: center;
-    width: clamp(72px, 100%, 106px);
-    aspect-ratio: 1;
-    margin: 13px auto 11px;
-    border: 2px solid #aab9b4;
-    border-radius: 50%;
-    background: #fff;
+  .rotor-label { display: block; min-height: 2.6em; color: var(--rotor-color); font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .rotor-machine { color: var(--rotor-color); display: block; width: min(100%, 72px); height: auto; margin: 8px auto; overflow: visible; }
+  .rotor-frequency, .angle-value { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rotor-difference { margin: 10px 0 0; font-size: 13px; font-weight: 650; min-height: 3em; }
+  .panel-caption { margin: 9px 0 0; font-size: 13px; color: var(--muted); }
+  .relative-motion { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 11px; }
+  .relative-motion h3 { margin: 0 0 6px; font-size: 14px; }
+  .angle-readout { display: flex; gap: 10px; align-items: center; }
+  .angle-dial { display: block; width: 82px; flex: 0 0 82px; }
+  .angle-value { font-size: 20px; color: var(--accent); }
+  .angle-rate { font-size: 12px; color: var(--muted); }
+  .energy-graphic { display: grid; gap: 17px; }
+  .energy-metric[data-kind="gain"] { --energy-color: #bd601b; --energy-tint: #fce9da; }
+  .energy-metric[data-kind="return"] { --energy-color: #216cae; --energy-tint: #e4eef8; }
+  .energy-metric[data-kind="balance"] { --energy-color: #005a43; --energy-tint: #e2ede8; }
+  .energy-label { display: block; font-size: 13px; font-weight: 650; }
+  .energy-symbol { color: var(--energy-color); font: italic 17px Georgia, serif; white-space: nowrap; }
+  .energy-symbol sub { font-size: .7em; }
+  .energy-number { display: block; margin: 3px 0 7px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .energy-number small { font-weight: 400; color: var(--muted); }
+  .energy-track { position: relative; display: block; height: 12px; border-radius: 3px; background: #dce4e0; overflow: hidden; }
+  .energy-fill, .energy-limit { position: absolute; inset: 0 auto 0 0; width: 0; }
+  .energy-fill { background: var(--energy-color); }
+  .energy-limit { background: var(--energy-tint); border: 1px solid var(--energy-color); border-radius: 3px; }
+  .time-response { margin-top: 20px; }
+  .time-response h2 { margin: 0 0 9px; }
+  .time-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1020px) {
+    .swing-view { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "diagram diagram" "motion energy"; }
   }
-  .rotor-wheel {
-    position: relative;
-    width: 78%;
-    aspect-ratio: 1;
-    border: 2px solid var(--rotor-color);
-    border-radius: 50%;
-    background: linear-gradient(to bottom, var(--rotor-color) 0 48%, #f7faf8 48%);
-  }
-  .rotor-wheel::before {
-    content: "";
-    position: absolute;
-    inset: 9% 41% auto;
-    height: 18%;
-    background: white;
-    border-radius: 50%;
-  }
-  .rotor-wheel::after {
-    content: "";
-    position: absolute;
-    inset: 42%;
-    border: 1px solid var(--rotor-color);
-    border-radius: 50%;
-    background: white;
-  }
-  .rotor-frequency {
-    display: block;
-    font-size: 15px;
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-  }
-  .rotor-difference { margin: 13px 0 0; font-size: 14px; font-weight: 650; min-height: 3em; }
-  .rotor-caption { margin: 7px 0 0; font-size: 13px; color: var(--muted); }
-  @media (max-width: 780px) {
-    .swing-view { grid-template-columns: 1fr; }
-    .rotor-pair { max-width: 320px; }
+  @media (max-width: 650px) {
+    .swing-view { grid-template-columns: 1fr; grid-template-areas: "diagram" "motion" "energy"; }
+    .time-plots { grid-template-columns: 1fr; }
+    .rotor-label { min-height: 0; }
     .rotor-difference { min-height: 0; }
   }
   /* Match the lab’s learning modules while keeping the two energy areas distinct. */
@@ -129,12 +120,10 @@
   h1 { font: normal clamp(32px, 4vw, 47px)/1.15 Georgia, serif; margin: 8px 0 14px; }
   h2 { font-family: Georgia, serif; font-weight: 400; font-size: 25px; }
   .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); border-top: 3px solid var(--accent); }
-  .grid2 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
   #cPd { height: 360px; }
-  #cSpeed, #cBars { height: 270px; }
+  #cSpeed, #cAngle { height: 270px; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 760px) {
-    .grid2 { grid-template-columns: minmax(0, 1fr); }
     #cPd { height: 305px; }
     .crumb { line-height: 1.7; }
   }
@@ -190,40 +179,79 @@
   </div>
 
   <div class="swing-view">
-    <div class="figure">
+    <section class="figure power-panel" aria-labelledby="power-title">
+    <h2 id="power-title">Power–angle diagram</h2>
     <canvas id="cPd" height="360" role="img" aria-label="Power-angle diagram with accelerating and decelerating areas"></canvas>
     <div class="legend">
-      <span><i class="sw" style="background:var(--acc-fill);border:1px solid var(--acc)"></i>A<sub>acc</sub> gained</span>
-      <span><i class="sw" style="background:var(--dec-fill);border:1px solid var(--dec)"></i>A<sub>dec</sub> used (outward swing)</span>
-      <span><i class="sw" style="background:var(--avail-fill);border:1px solid var(--dec)"></i>A<sub>dec</sub> still available</span>
+      <span><i class="sw" style="background:var(--acc-fill);border:1px solid var(--acc)"></i>Accelerating area</span>
+      <span><i class="sw" style="background:var(--dec-fill);border:1px solid var(--dec)"></i>Decelerating area used</span>
+      <span><i class="sw" style="background:var(--avail-fill);border:1px solid var(--dec)"></i>Decelerating area remaining</span>
       <span><i class="ln" style="border-top:2px solid var(--pre)"></i>Pre-fault: two lines</span>
       <span><i class="ln" style="border-top:2px solid var(--fault)"></i>Fault on: P<sub>e</sub> = 0</span>
       <span><i class="ln" style="border-top:4px solid var(--post)"></i>Post-fault: one line</span>
       <span><i class="ln" style="border-top:2px dashed #555"></i>P<sub>m</sub> = 0.8 pu</span>
     </div>
-    </div>
+    </section>
     <aside class="rotor-panel" aria-labelledby="rotor-title">
-      <h2 id="rotor-title">Rotor speed</h2>
+      <h2 id="rotor-title">Rotor motion</h2>
       <div class="rotor-pair">
         <div class="rotor-unit">
           <span class="rotor-label">Generator rotor</span>
-          <div class="rotor-dial" aria-hidden="true"><div class="rotor-wheel" id="generator-wheel"></div></div>
+          <svg class="rotor-machine" viewBox="44 7 40 40" aria-hidden="true"><circle cx="64" cy="27" r="19" fill="white" stroke="#aab9b4"/><g id="generator-wheel" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="64" cy="27" r="14"/><path d="M54 27c4-10 6-10 10 0s6 10 10 0"/><circle cx="64" cy="16" r="1.7" fill="currentColor" stroke="none"/></g></svg>
           <span class="rotor-frequency" id="generator-frequency">60.00 Hz</span>
         </div>
         <div class="rotor-unit reference">
           <span class="rotor-label">Grid reference</span>
-          <div class="rotor-dial" aria-hidden="true"><div class="rotor-wheel" id="grid-wheel"></div></div>
+          <svg class="rotor-machine" viewBox="44 7 40 40" aria-hidden="true"><circle cx="64" cy="27" r="19" fill="white" stroke="#aab9b4"/><g id="grid-wheel" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="64" cy="27" r="14"/><path d="M54 27c4-10 6-10 10 0s6 10 10 0"/><circle cx="64" cy="16" r="1.7" fill="currentColor" stroke="none"/></g></svg>
           <span class="rotor-frequency">60.00 Hz</span>
         </div>
       </div>
       <p class="rotor-difference" id="rotor-difference">Same electrical speed</p>
-      <p class="rotor-caption">Rotation is slowed for viewing. The generator’s angle relative to the grid is δ. The grid holds its speed in this model.</p>
+      <div class="relative-motion">
+        <h3>Relative angle in the swing equation</h3>
+        <div class="angle-readout">
+          <svg class="angle-dial" viewBox="0 0 84 84" aria-hidden="true">
+            <circle cx="42" cy="42" r="38" fill="#fff" stroke="#aab9b4"/>
+            <path d="M42 42V7" stroke="#0b62b5" stroke-width="2" stroke-dasharray="3 3"/>
+            <path id="relative-arc" fill="none" stroke="#a16300" stroke-width="2.5"/>
+            <g id="relative-wheel"><path d="M42 42V9" stroke="#005a43" stroke-width="2.5"/><path d="M38 15 42 8 46 15" fill="none" stroke="#005a43" stroke-width="2.5"/></g>
+            <circle cx="42" cy="42" r="3.4" fill="#18352d"/>
+          </svg>
+          <div><span id="relative-angle" class="angle-value"></span><span id="relative-rate" class="angle-rate"></span></div>
+        </div>
+        <p class="panel-caption">The dashed blue line marks the grid reference. The green pointer shows the generator’s angle relative to it. Shared rotation is slowed for viewing.</p>
+      </div>
+    </aside>
+    <aside class="energy-panel" aria-labelledby="energy-title">
+      <h2 id="energy-title">First-swing energy</h2>
+      <div class="energy-graphic">
+        <div class="energy-metric" data-kind="gain">
+          <span class="energy-label">Energy gained <span class="energy-symbol">A<sub>acc</sub></span></span>
+          <span class="energy-number"><span id="energy-gained">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-fill" id="gain-bar"></span></span>
+        </div>
+        <div class="energy-metric" data-kind="return">
+          <span class="energy-label">Energy returned <span class="energy-symbol">A<sub>dec</sub></span></span>
+          <span class="energy-number"><span id="energy-returned">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-limit" id="return-limit"></span><span class="energy-fill" id="return-bar"></span></span>
+          <p class="panel-caption">The blue outline marks the maximum decelerating area.</p>
+        </div>
+        <div class="energy-metric" data-kind="balance">
+          <span class="energy-label">Energy unrecovered</span>
+          <span class="energy-number"><span id="energy-unrecovered">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-fill" id="unrecovered-bar"></span></span>
+        </div>
+      </div>
+      <p class="panel-caption">The bars track the outward swing. If the rotor turns back, the returned energy has matched the energy gained.</p>
     </aside>
   </div>
-  <div class="grid2">
-    <div class="figure"><canvas id="cSpeed" height="270" role="img" aria-label="Relative rotor speed versus time"></canvas></div>
-    <div class="figure"><canvas id="cBars" height="270" role="img" aria-label="First-swing energy balance bar chart"></canvas></div>
-  </div>
+  <section class="time-response" aria-labelledby="time-response-title">
+    <h2 id="time-response-title">Time-domain response</h2>
+    <div class="time-plots">
+      <div class="figure"><canvas id="cAngle" height="270" role="img" aria-label="Relative rotor angle versus time, with the unstable angle marked"></canvas></div>
+      <div class="figure"><canvas id="cSpeed" height="270" role="img" aria-label="Relative rotor speed versus time"></canvas></div>
+    </div>
+  </section>
 
   <h2>Predict, change, explain</h2>
   <ol class="prompts">
@@ -379,13 +407,10 @@
     g.strokeStyle = css('--fault'); g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(0.004)); g.lineTo(X(180), Y(0.004)); g.stroke();
     curve(g, X, Y, () => Pm, 0, 180, '#555', 1.4, [7, 5]);
     g.fillStyle = '#333'; g.font = '12px system-ui'; g.textAlign = 'left'; g.fillText('Pm = 0.8 pu', X(2), Y(Pm) - 6);
-    vline(g, X, box, deg(d0), 'δ₀'); vline(g, X, box, deg(dcr), 'δcr');
-    vline(g, X, box, deg(S.dc), 'δc', [6, 4]); vline(g, X, box, deg(du), 'δu');
-    // area labels
-    g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.fillStyle = '#7a3d0a';
-    if (accTo - d0 > 0.12) g.fillText('Aacc', X(deg((d0 + accTo) / 2)), Y(Pm / 2));
-    g.fillStyle = '#0d3f70';
-    if (A.decTo - S.dc > 0.15) g.fillText('Adec', X(deg((S.dc + A.decTo) / 2)), Y((Pm + Ppost * Math.sin((S.dc + A.decTo) / 2)) / 2));
+    vline(g, X, box, deg(d0), 'δ₀');
+    if (!S.critical) vline(g, X, box, deg(dcr), 'δcr');
+    vline(g, X, box, deg(S.dc), S.critical ? 'δc = δcr' : 'δc', [6, 4]);
+    vline(g, X, box, deg(du), 'δu');
     // rotor state dot
     if (S.d[i] <= Math.PI + 0.01) {
       g.fillStyle = css('--post'); g.strokeStyle = '#fff'; g.lineWidth = 2;
@@ -424,28 +449,53 @@
     g.fillStyle = css('--post'); g.beginPath(); g.arc(X(S.t[i]), Y(Math.min(Math.max(deg(S.w[i]), bot), top)), 5.5, 0, 2 * Math.PI); g.fill();
   }
 
-  function drawBars(i) {
-    const c = document.getElementById('cBars'), { g, w, h } = setup(c);
+  function drawAngle(i) {
+    const { g, w, h } = setup(document.getElementById('cAngle'));
     g.clearRect(0, 0, w, h);
-    const S = sim, A = areas(i);
-    const ymax = Math.max(1.4, Math.ceil(Math.max(S.Aacc, S.Acap) * 5 + 1) / 5);
-    const yt = []; for (let v = 0; v <= ymax + 1e-9; v += 0.2) yt.push(+v.toFixed(1));
-    const box = { x0: 52, y0: 26, x1: w - 12, y1: h - 44 };
-    const { X, Y } = axes(g, box, [0, 3], [0, ymax], [], yt, '', 'Area (pu·rad)');
-    g.fillStyle = '#1f2933'; g.font = '600 13px system-ui'; g.textAlign = 'center';
-    g.fillText('First-swing energy balance', (box.x0 + box.x1) / 2, 16);
-    const bars = [['Aacc', A.acc, css('--acc')], ['Adec', A.dec, css('--dec')], ['Available', Math.max(S.Acap, 0), '#c7dbea']];
-    bars.forEach(([lab, v, col], k) => {
-      const xc = X(k + 0.5), bw = (X(1) - X(0)) * 0.55;
-      g.fillStyle = col; g.fillRect(xc - bw / 2, Y(v), bw, Y(0) - Y(v));
-      g.strokeStyle = '#333'; g.lineWidth = 1; g.strokeRect(xc - bw / 2, Y(v), bw, Y(0) - Y(v));
-      g.fillStyle = '#1f2933'; g.font = '13px system-ui'; g.fillText(lab, xc, box.y1 + 16);
-    });
-    g.textAlign = 'left'; g.font = '13px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#1f2933';
-    const unrec = Math.max(A.acc - A.dec, 0);
-    g.fillText('Aacc = ' + A.acc.toFixed(3), box.x0 + 8, box.y0 + 18);
-    g.fillText('Adec = ' + A.dec.toFixed(3), box.x0 + 8, box.y0 + 36);
-    g.fillText('Unrecovered = ' + unrec.toFixed(3), box.x0 + 8, box.y0 + 54);
+    const box = { x0: 60, y0: 26, x1: w - 14, y1: h - 44 };
+    const { X, Y } = axes(g, box, [0, Tend], [0, 225], [0, 0.5, 1, 1.5, 2, 2.5, 3],
+      [0, 45, 90, 135, 180, 225], 'Time since the fault started (s)', 'Relative angle δ (degrees)');
+    g.font = '600 13px system-ui';
+    g.fillStyle = '#1f2933';
+    g.textAlign = 'center';
+    g.fillText('Relative rotor angle', (box.x0 + box.x1) / 2, 16);
+    g.strokeStyle = '#a12c1b';
+    g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(X(0), Y(deg(du))); g.lineTo(X(Tend), Y(deg(du))); g.stroke();
+    g.strokeStyle = '#888';
+    g.beginPath(); g.moveTo(X(sim.tc), box.y0); g.lineTo(X(sim.tc), box.y1); g.stroke();
+    g.setLineDash([]);
+    g.textAlign = 'right';
+    g.font = '12px system-ui';
+    g.fillStyle = '#a12c1b';
+    g.fillText('Unstable angle δu', box.x1 - 7, Y(deg(du)) - 6);
+    const trace = (end, color, width) => {
+      g.beginPath();
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.moveTo(X(0), Y(deg(sim.d[0])));
+      for (let k = 12; k < end; k += 12) g.lineTo(X(sim.t[k]), Y(deg(sim.d[k])));
+      g.lineTo(X(sim.t[end]), Y(deg(sim.d[end])));
+      g.stroke();
+    };
+    trace(sim.endIdx, 'rgba(0,90,67,0.18)', 2);
+    trace(i, '#005a43', 2.4);
+    g.fillStyle = '#005a43';
+    g.beginPath(); g.arc(X(sim.t[i]), Y(deg(sim.d[i])), 5.5, 0, 2 * Math.PI); g.fill();
+  }
+
+  function updateEnergy(i) {
+    const { acc, dec } = areas(i);
+    const maximum = Math.max(sim.Acap, 0);
+    const unrecovered = Math.max(acc - dec, 0);
+    const scale = Math.max(sim.Aacc, maximum, 0.01);
+    el('energy-gained').textContent = acc.toFixed(3);
+    el('energy-returned').textContent = dec.toFixed(3);
+    el('energy-unrecovered').textContent = unrecovered.toFixed(3);
+    el('gain-bar').style.width = 100 * acc / scale + '%';
+    el('return-bar').style.width = 100 * dec / scale + '%';
+    el('return-limit').style.width = 100 * maximum / scale + '%';
+    el('unrecovered-bar').style.width = 100 * unrecovered / scale + '%';
   }
 
   // ---------------- UI ----------------
@@ -464,16 +514,28 @@
   }
   function statusText() {
     const S = sim, s = el('status');
-    if (S.critical) { s.className = 'status critical'; s.textContent = 'CRITICAL: the rotor approaches the unstable equilibrium asymptotically. Aacc equals all of the available Adec.'; }
-    else if (S.runaway) { s.className = 'status unstable'; s.textContent = 'UNSTABLE: Aacc is larger than all the Adec available before δu. The rotor passes δu and slips a pole.'; }
-    else { s.className = 'status stable'; s.textContent = 'STABLE: Adec matches Aacc before δu. The rotor swings back and settles (damping after the first swing).'; }
+    if (S.critical) { s.className = 'status critical'; s.textContent = 'CRITICAL: the rotor approaches the unstable equilibrium. The energy gained equals the maximum decelerating area.'; }
+    else if (S.runaway) { s.className = 'status unstable'; s.textContent = 'UNSTABLE: the energy gained exceeds the decelerating area available before the unstable angle. The rotor slips a pole.'; }
+    else { s.className = 'status stable'; s.textContent = 'STABLE: the network takes back the gained energy before the rotor reaches the unstable angle. The rotor swings back and settles.'; }
   }
   function updateRotors(i) {
     // Slow the common rotation while preserving the model’s actual phase difference.
     const gridAngle = 360 * 5 * sim.t[i];
     const generatorAngle = gridAngle + deg(sim.d[i]);
-    el('grid-wheel').style.transform = 'rotate(' + (-gridAngle) + 'deg)';
-    el('generator-wheel').style.transform = 'rotate(' + (-generatorAngle) + 'deg)';
+    el('grid-wheel').setAttribute('transform', 'rotate(' + (-gridAngle) + ' 64 27)');
+    el('generator-wheel').setAttribute('transform', 'rotate(' + (-generatorAngle) + ' 64 27)');
+
+    const relativeAngle = deg(sim.d[i]);
+    const angleOnDial = relativeAngle % 360;
+    el('relative-wheel').setAttribute('transform', 'rotate(' + (-angleOnDial) + ' 42 42)');
+    const angleRadians = angleOnDial * Math.PI / 180;
+    const arcX = 42 - 23 * Math.sin(angleRadians);
+    const arcY = 42 - 23 * Math.cos(angleRadians);
+    const largeArc = Math.abs(angleOnDial) > 180 ? 1 : 0;
+    const sweep = angleOnDial < 0 ? 1 : 0;
+    el('relative-arc').setAttribute('d', 'M42 19 A23 23 0 ' + largeArc + ' ' + sweep + ' ' + arcX + ' ' + arcY);
+    el('relative-angle').textContent = 'δ = ' + relativeAngle.toFixed(1) + '°';
+    el('relative-rate').textContent = 'dδ/dt = ' + Math.round(deg(sim.w[i])) + '°/s';
 
     const differenceHz = sim.w[i] / (2 * Math.PI);
     el('generator-frequency').textContent = ((ws + sim.w[i]) / (2 * Math.PI)).toFixed(2) + ' Hz';
@@ -485,7 +547,8 @@
 
   function render() {
     const i = Math.min(idx, sim.endIdx);
-    drawPd(i); drawSpeed(i); drawBars(i);
+    drawPd(i); drawAngle(i); drawSpeed(i);
+    updateEnergy(i);
     updateRotors(i);
     timeS.value = sim.t[i].toFixed(3); el('timeOut').textContent = sim.t[i].toFixed(3) + ' s';
     el('rStage').textContent = stageText(i);
