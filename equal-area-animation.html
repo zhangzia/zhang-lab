@@ -297,6 +297,7 @@
   // ---------------- model ----------------
   const Pm = 0.8, Ppre = 1.1 / 0.5, Ppost = 1.1 / 0.6, H = 4, ws = 2 * Math.PI * 60;
   const M = 2 * H / ws, zeta = 0.35, Tend = 3.0, DT = 1e-4;
+  const postSlipDuration = 0.35;
   const d0 = Math.asin(Pm / Ppre);
   const ds = Math.asin(Pm / Ppost);             // post-fault stable point
   const du = Math.PI - ds;                       // post-fault unstable point
@@ -316,7 +317,7 @@
     let turnIdx = -1, endIdx = n - 1, runaway = false, dampOn = false;
     let x = d0, v = 0;
     const f = (xx, vv, damp) => (Pm - Ppost * Math.sin(xx) - (damp ? Dcoef * vv : 0)) / M;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i <= endIdx; i++) {
       const ti = i * DT; t[i] = ti;
       if (ti <= tc) { x = d0 + 0.5 * alpha * ti * ti; v = alpha * ti; d[i] = x; w[i] = v; pe[i] = 0; continue; }
       if (i > 0 && t[i - 1] < tc && ti > tc) { x = dc; v = alpha * tc; }   // start exactly at clearing
@@ -332,7 +333,10 @@
       else { x = xn; v = vn; }
       if (turnIdx < 0 && v <= 0 && !critical) { turnIdx = i; dampOn = true; }
       d[i] = x; w[i] = v; pe[i] = Ppost * Math.sin(x);
-      if (x > Math.PI + 0.35) { runaway = true; endIdx = i; break; }
+      if (!runaway && x > Math.PI) {
+        runaway = true;
+        endIdx = Math.min(i + Math.round(postSlipDuration / DT), endIdx);
+      }
     }
     if (critical) turnIdx = -1;
     const Aacc = Pm * (dc - d0);
@@ -435,7 +439,7 @@
         g.beginPath(); g.moveTo(X(deg(di)), Y(S.pe[i])); g.lineTo(X(deg(di)), Y(0)); g.stroke(); g.setLineDash([]); }
     } else {
       g.fillStyle = '#a12c1b'; g.font = 'bold 13px system-ui'; g.textAlign = 'right';
-      g.fillText('δ > 180°: the rotor has slipped a pole →', box.x1 - 8, box.y0 + 18);
+      g.fillText('δ > 180° · Follow δ below', box.x1 - 8, box.y0 + 18);
     }
   }
 
@@ -469,8 +473,12 @@
     const { g, w, h } = setup(document.getElementById('cAngle'));
     g.clearRect(0, 0, w, h);
     const box = { x0: 60, y0: 26, x1: w - 14, y1: h - 44 };
-    const { X, Y } = axes(g, box, [0, Tend], [0, 225], [0, 0.5, 1, 1.5, 2, 2.5, 3],
-      [0, 45, 90, 135, 180, 225], 'Time since the fault started (s)', 'Relative angle δ (degrees)');
+    const step = sim.runaway ? 90 : 45;
+    const lastAngle = deg(sim.d[sim.endIdx]);
+    const top = Math.max(5 * step, Math.ceil(lastAngle / step) * step);
+    const ticks = Array.from({ length: top / step + 1 }, (_, index) => index * step);
+    const { X, Y } = axes(g, box, [0, Tend], [0, top], [0, 0.5, 1, 1.5, 2, 2.5, 3],
+      ticks, 'Time since the fault started (s)', 'Relative angle δ (degrees)');
     g.font = '600 13px system-ui';
     g.fillStyle = '#1f2933';
     g.textAlign = 'center';
@@ -522,7 +530,7 @@
   function stageText(i) {
     const S = sim, ti = S.t[i];
     if (ti < S.tc) return 'Fault on: Pe = 0, rotor accelerating';
-    if (S.d[i] > Math.PI) return 'Pole slipped: synchronism lost';
+    if (S.d[i] > Math.PI) return 'Out of synchronism: rotor continues to slip';
     if (S.critical && S.d[i] >= du - 1e-3) return 'Stalled at the unstable point';
     if (S.d[i] > du) return 'Past δu: Pe < Pm, accelerating away';
     if (S.turnIdx > 0 && i >= S.turnIdx) return 'Swinging back, damping on';
