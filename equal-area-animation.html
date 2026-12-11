@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Animate the equal-area criterion and compare stable, critical, and unstable fault-clearing scenarios in a classical power system model.">
+<title>Equal-Area Criterion Animation · Zhang Research Group</title>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"></script>
+<link rel="stylesheet" href="site-fonts.css">
+<style>
+  :root {
+    --ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5; --bg: #ffffff; --panel: #f7f9fb;
+    --acc: #f4a261; --acc-fill: rgba(244,162,97,0.55);
+    --dec: #3b8fd9; --dec-fill: rgba(59,143,217,0.50); --avail-fill: rgba(59,143,217,0.13);
+    --post: #0b62b5; --pre: #2b2f36; --fault: #d9442b; --accent: #0b62b5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--sans);
+         color: var(--ink); background: var(--bg); line-height: 1.5; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: #fff; padding: 4px 8px; }
+  header, main, footer { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 22px; }
+  .crumb { font-size: 14px; color: var(--muted); }
+  .crumb a { color: var(--accent); text-decoration: none; } .crumb a:hover { text-decoration: underline; }
+  .group { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+  h1 { font-size: 30px; margin: 4px 0 6px; font-weight: 650; }
+  .lede { color: var(--muted); margin: 0 0 14px; }
+  h2 { font-size: 20px; margin: 26px 0 8px; font-weight: 620; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 22px;
+              background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .ctl label { display: block; font-size: 14px; font-weight: 600; }
+  .ctl .hint { font-size: 12.5px; color: var(--muted); }
+  .ctl output { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 7px; border: 1px solid #b8c2cf;
+           background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 84px; }
+  button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .status { margin: 12px 0 4px; padding: 8px 12px; border-radius: 8px; font-weight: 600; border: 1px solid var(--line); }
+  .status.stable { background: #eaf6ee; border-color: #a9d7b6; color: #1d6b37; }
+  .status.unstable { background: #fdecea; border-color: #f0b4ab; color: #a12c1b; }
+  .status.critical { background: #fff6e0; border-color: #f0d38a; color: #7a5600; }
+  .readout { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .readout b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .figure { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
+  canvas { display: block; width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); padding: 6px 6px 2px; }
+  .sw { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  .ln { display: inline-block; width: 22px; height: 0; vertical-align: middle; margin-right: 6px; }
+  ol.prompts li { margin-bottom: 6px; }
+  .model { font-size: 14.5px; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+           border-radius: 10px; padding: 12px 16px; }
+  .model-intro { margin: 0; }
+  .model-equations { padding-block: 4px; }
+  .model-equations mjx-container[display="true"] { margin: .55em 0; }
+  footer { color: var(--muted); font-size: 13px; padding: 26px 20px 30px; }
+  .swing-view {
+    display: grid;
+    grid-template-columns: minmax(225px, 1fr) minmax(430px, 2.55fr) minmax(224px, 1fr);
+    grid-template-areas: "motion diagram energy";
+    align-items: start;
+    gap: 14px;
+  }
+  .power-panel { grid-area: diagram; min-width: 0; }
+  .rotor-panel { grid-area: motion; }
+  .energy-panel { grid-area: energy; }
+  .rotor-panel, .energy-panel {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--panel);
+  }
+  .swing-view h2 { margin: 0 0 12px; font-size: 22px; }
+  .power-panel h2 { margin: 5px 7px 6px; }
+  .rotor-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .rotor-unit { --rotor-color: #005a43; min-width: 0; text-align: center; }
+  .rotor-unit.reference { --rotor-color: #0b62b5; }
+  .rotor-label { display: block; min-height: 2.6em; color: var(--rotor-color); font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .rotor-machine { color: var(--rotor-color); display: block; width: min(100%, 72px); height: auto; margin: 8px auto; overflow: visible; }
+  .rotor-frequency, .angle-value { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rotor-difference { margin: 10px 0 0; font-size: 13px; font-weight: 650; min-height: 3em; }
+  .panel-caption { margin: 9px 0 0; font-size: 13px; color: var(--muted); }
+  .relative-motion { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 11px; }
+  .relative-motion h3 { margin: 0 0 6px; font-size: 14px; }
+  .angle-readout { display: flex; gap: 10px; align-items: center; }
+  .angle-dial { display: block; width: 82px; flex: 0 0 82px; }
+  .angle-value { font-size: 20px; color: var(--accent); }
+  .angle-rate { font-size: 12px; color: var(--muted); }
+  .energy-graphic { display: grid; gap: 17px; }
+  .energy-metric[data-kind="gain"] { --energy-color: #bd601b; --energy-tint: #fce9da; }
+  .energy-metric[data-kind="return"] { --energy-color: #216cae; --energy-tint: #e4eef8; }
+  .energy-metric[data-kind="balance"] { --energy-color: #005a43; --energy-tint: #e2ede8; }
+  .energy-label { display: block; font-size: 13px; font-weight: 650; }
+  .energy-symbol { color: var(--energy-color); font-size: 1.2em; white-space: nowrap; }
+  .energy-number { display: block; margin: 3px 0 7px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .energy-number small { font-weight: 400; color: var(--muted); }
+  .energy-track { position: relative; display: block; height: 12px; border-radius: 3px; background: #dce4e0; overflow: hidden; }
+  .energy-fill, .energy-limit { position: absolute; inset: 0 auto 0 0; width: 0; }
+  .energy-fill { background: var(--energy-color); }
+  .energy-limit { background: var(--energy-tint); border: 1px solid var(--energy-color); border-radius: 3px; }
+  .time-response { margin-top: 20px; }
+  .time-response h2 { margin: 0 0 9px; }
+  .time-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1020px) {
+    .swing-view { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "diagram diagram" "motion energy"; }
+  }
+  @media (max-width: 650px) {
+    .swing-view { grid-template-columns: 1fr; grid-template-areas: "diagram" "motion" "energy"; }
+    .time-plots { grid-template-columns: 1fr; }
+    .rotor-label { min-height: 0; }
+    .rotor-difference { min-height: 0; }
+  }
+  /* Match the lab’s learning modules while keeping the two energy areas distinct. */
+  :root { --ink: #18352d; --muted: #5a5c5b; --line: #dce3de; --panel: #f3f6f2; --accent: #005a43; }
+  header { padding-top: 26px; }
+  .group { color: var(--accent); letter-spacing: .11em; font-weight: 700; margin-top: 22px; }
+  h1 { font: normal clamp(32px, 4vw, 47px)/1.15 var(--serif); margin: 8px 0 14px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 25px; }
+  .controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); border-top: 3px solid var(--accent); }
+  #cPd { height: 360px; }
+  #cSpeed, #cAngle { height: 270px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 760px) {
+    #cPd { height: 305px; }
+    .crumb { line-height: 1.7; }
+  }
+</style>
+  <script defer src="/zhang-lab/js/analytics.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the animation</a>
+<header>
+  <div class="crumb"><a href="education.html#stability-learning-title">Education / Power System Stability</a> <span aria-hidden="true">·</span> <a href="stability.html">Stability Explorer</a></div>
+  <div class="group">Zhang Research Group · Interactive education</div>
+  <h1>Equal-Area Criterion Animation</h1>
+  <p class="lede">A fault stops the generator from delivering power, so the turbine pushes the rotor ahead and it stores kinetic energy (orange area).
+     After the fault clears, the network takes that energy back (blue area). If the blue area can match the orange one before the rotor passes the
+     unstable angle, the generator stays in step. Drag the time slider to step through the swing one instant at a time.</p>
+</header>
+
+<main id="main">
+  <section class="controls" aria-label="Animation controls">
+    <div class="ctl">
+      <div class="buttons">
+        <button id="play" class="primary" type="button">Play</button>
+        <button id="replay" type="button">Replay</button>
+      </div>
+      <label for="time" style="margin-top:10px">Time since the fault started: <output id="timeOut">0.000 s</output></label>
+      <input id="time" type="range" min="0" max="3" step="0.001" value="0">
+      <div class="hint">Drag to move through time and pause playback.</div>
+    </div>
+    <div class="ctl">
+      <label for="rate">Playback speed: <output id="rateOut">1.00×</output></label>
+      <input id="rate" type="range" min="0.25" max="3" step="0.05" value="1">
+      <div class="hint">At 1×, a full three-second simulation plays in about 25 seconds.</div>
+      <div class="buttons" style="margin-top:10px" role="group" aria-label="Clearing presets">
+        <button type="button" data-frac="0.85" aria-pressed="true">Stable</button>
+        <button type="button" data-frac="1.00" aria-pressed="false">Critical</button>
+        <button type="button" data-frac="1.12" aria-pressed="false">Unstable</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="frac">Clearing angle: <output><span id="fracOut"></span> → \(\delta_{\mathrm{c}}=\) <span id="clearingAngleOut"></span></output></label>
+      <input id="frac" type="range" min="0.40" max="1.30" step="0.01" value="0.85">
+      <div class="hint">Fraction of the way from \(\delta_0\) to the critical angle \(\delta_{\mathrm{cr}}\). 1.00 is critical.</div>
+      <div class="hint" style="margin-top:4px">Clearing time \(t_{\mathrm{c}}=\) <span id="tcOut"></span>. Critical \(t_{\mathrm{cr}}=\) <span id="tcrOut"></span>.</div>
+    </div>
+  </section>
+
+  <noscript><p>Enable JavaScript to use the animation.</p></noscript>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div class="readout" aria-live="off">
+    <span>Stage: <b id="rStage">–</b></span>
+    <span>\(\delta=\) <b id="rDelta">–</b></span>
+    <span>\(\dot{\delta}=\) <b id="rSpeed">–</b></span>
+    <span>\(P_{\mathrm{e}}=\) <b id="rPe">–</b></span>
+  </div>
+
+  <div class="swing-view">
+    <section class="figure power-panel" aria-labelledby="power-title">
+    <h2 id="power-title">Power–angle diagram</h2>
+    <canvas id="cPd" height="360" role="img" aria-label="Power-angle diagram with accelerating and decelerating areas"></canvas>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--acc-fill);border:1px solid var(--acc)"></i>Accelerating area</span>
+      <span><i class="sw" style="background:var(--dec-fill);border:1px solid var(--dec)"></i>Decelerating area used</span>
+      <span><i class="sw" style="background:var(--avail-fill);border:1px solid var(--dec)"></i>Decelerating area remaining</span>
+      <span><i class="ln" style="border-top:2px solid var(--pre)"></i>Pre-fault: two lines</span>
+      <span><i class="ln" style="border-top:2px solid var(--fault)"></i>Fault on · \(P_{\mathrm{e}}=0\)</span>
+      <span><i class="ln" style="border-top:4px solid var(--post)"></i>Post-fault: one line</span>
+      <span><i class="ln" style="border-top:2px dashed #555"></i>\(P_{\mathrm{m}}=0.8\) pu</span>
+    </div>
+    </section>
+    <aside class="rotor-panel" aria-labelledby="rotor-title">
+      <h2 id="rotor-title">Rotor motion</h2>
+      <div class="rotor-pair">
+        <div class="rotor-unit">
+          <span class="rotor-label">Generator rotor</span>
+          <svg class="rotor-machine" viewBox="44 7 40 40" aria-hidden="true">
+            <defs>
+              <g id="machine-housing" stroke="#24332f" stroke-width="1.4">
+                <circle cx="64" cy="27" r="18.8" fill="#fff"/>
+                <circle cx="64" cy="27" r="15.6" fill="#d4dbd8"/>
+              </g>
+              <g id="machine-rotor">
+                <path d="M55.5 19.4C55.5 15.8 59.3 13.1 64 13.1S72.5 15.8 72.5 19.4H68.7V34.6H72.5C72.5 38.2 68.7 40.9 64 40.9S55.5 38.2 55.5 34.6H59.3V19.4Z" fill="#fff" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="64" cy="17" r="1.4" fill="currentColor"/>
+              </g>
+            </defs>
+            <use href="#machine-housing"/>
+            <use id="generator-wheel" href="#machine-rotor"/>
+          </svg>
+          <span class="rotor-frequency" id="generator-frequency">60.00 Hz</span>
+        </div>
+        <div class="rotor-unit reference">
+          <span class="rotor-label">Grid reference</span>
+          <svg class="rotor-machine" viewBox="44 7 40 40" aria-hidden="true">
+            <use href="#machine-housing"/>
+            <use id="grid-wheel" href="#machine-rotor"/>
+          </svg>
+          <span class="rotor-frequency">60.00 Hz</span>
+        </div>
+      </div>
+      <p class="rotor-difference" id="rotor-difference">Same electrical speed</p>
+      <div class="relative-motion">
+        <h3>Relative angle in the swing equation</h3>
+        <div class="angle-readout">
+          <svg class="angle-dial" viewBox="0 0 84 84" aria-hidden="true">
+            <circle cx="42" cy="42" r="38" fill="#fff" stroke="#aab9b4"/>
+            <path d="M42 42V7" stroke="#0b62b5" stroke-width="2" stroke-dasharray="3 3"/>
+            <path id="relative-arc" fill="none" stroke="#a16300" stroke-width="2.5"/>
+            <g id="relative-wheel"><path d="M42 42V9" stroke="#005a43" stroke-width="2.5"/><path d="M38 15 42 8 46 15" fill="none" stroke="#005a43" stroke-width="2.5"/></g>
+            <circle cx="42" cy="42" r="3.4" fill="#18352d"/>
+          </svg>
+          <div>
+            <span class="angle-value">\(\delta=\) <span id="relative-angle"></span></span>
+            <span class="angle-rate">\(\dot{\delta}=\) <span id="relative-rate"></span></span>
+          </div>
+        </div>
+        <p class="panel-caption">The dashed blue line marks the grid reference. The green pointer shows the generator’s angle relative to it. Shared rotation is slowed for viewing.</p>
+      </div>
+    </aside>
+    <aside class="energy-panel" aria-labelledby="energy-title">
+      <h2 id="energy-title">First-swing energy</h2>
+      <div class="energy-graphic">
+        <div class="energy-metric" data-kind="gain">
+          <span class="energy-label">Energy gained <span class="energy-symbol">\(A_{\mathrm{acc}}\)</span></span>
+          <span class="energy-number"><span id="energy-gained">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-fill" id="gain-bar"></span></span>
+        </div>
+        <div class="energy-metric" data-kind="return">
+          <span class="energy-label">Energy returned <span class="energy-symbol">\(A_{\mathrm{dec}}\)</span></span>
+          <span class="energy-number"><span id="energy-returned">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-limit" id="return-limit"></span><span class="energy-fill" id="return-bar"></span></span>
+          <p class="panel-caption">The blue outline marks the maximum decelerating area.</p>
+        </div>
+        <div class="energy-metric" data-kind="balance">
+          <span class="energy-label">Energy unrecovered</span>
+          <span class="energy-number"><span id="energy-unrecovered">0.000</span> <small>pu·rad</small></span>
+          <span class="energy-track" aria-hidden="true"><span class="energy-fill" id="unrecovered-bar"></span></span>
+        </div>
+      </div>
+      <p class="panel-caption">The bars track the outward swing. If the rotor turns back, the returned energy has matched the energy gained.</p>
+    </aside>
+  </div>
+  <section class="time-response" aria-labelledby="time-response-title">
+    <h2 id="time-response-title">Time-domain response</h2>
+    <div class="time-plots">
+      <div class="figure"><canvas id="cAngle" height="270" role="img" aria-label="Relative rotor angle versus time, with the unstable angle marked"></canvas></div>
+      <div class="figure"><canvas id="cSpeed" height="270" role="img" aria-label="Relative rotor speed versus time"></canvas></div>
+    </div>
+  </section>
+
+  <h2>Predict, change, explain</h2>
+  <ol class="prompts">
+    <li>Before you press Play on <b>Unstable</b>, predict where the dot will be when the blue area stops growing. Then watch.</li>
+    <li>Set the clearing angle to exactly 1.00. Why does the rotor creep toward \(\delta_{\mathrm{u}}\) and stall there instead of coming back?</li>
+    <li>On the <b>Stable</b> run, the first swing is undamped, yet the blue area stops at exactly the orange area. What does that say about energy?</li>
+  </ol>
+
+  <h2>Model, assumptions, and sources</h2>
+  <div class="model">
+    <p class="model-intro">Classical single-machine, infinite-bus model</p>
+    <div class="model-equations">
+      \[
+        \frac{2H}{\omega_{\mathrm{s}}}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2}
+        = P_{\mathrm{m}} - P_{\mathrm{e}} - D\,\frac{\mathrm{d}\delta}{\mathrm{d}t}
+      \]
+      \[
+        P_{\mathrm{e}} = P_{\max}\sin\delta
+      \]
+    </div>
+    <ul>
+      <li>\(H=4\) s, 60 Hz, \(P_{\mathrm{m}}=0.8\) pu. Pre-fault \(P_{\max}=1.1/0.5=2.2\) pu (two lines). Post-fault \(P_{\max}=1.1/0.6\approx1.83\) pu (one line).</li>
+      <li>A three-phase fault at the sending end makes \(P_{\mathrm{e}}=0\) until it is cleared by tripping the faulted line.</li>
+      <li>\(\delta_0=21.3^\circ\), \(\delta_{\mathrm{u}}=154.1^\circ\), critical clearing angle \(\delta_{\mathrm{cr}}=83.6^\circ\), critical clearing time \(t_{\mathrm{cr}}\approx0.240\) s.</li>
+      <li>The first swing has no damping, so the areas balance exactly. Damping (ratio 0.35) is switched on after the first turning point only, to show settling.</li>
+      <li>Same machine as EECE 443 Lecture 14, worked example 2, and the MATLAB script fig_L14_equal_area_animation.m.</li>
+    </ul>
+  </div>
+</main>
+<footer>Zhang Research Group, Binghamton University · Classical rotor-angle stability</footer>
+
+<script>
+(() => {
+  // ---------------- model ----------------
+  const Pm = 0.8, Ppre = 1.1 / 0.5, Ppost = 1.1 / 0.6, H = 4, ws = 2 * Math.PI * 60;
+  const M = 2 * H / ws, zeta = 0.35, Tend = 3.0, DT = 1e-4;
+  const postSlipDuration = 0.35;
+  const d0 = Math.asin(Pm / Ppre);
+  const ds = Math.asin(Pm / Ppost);             // post-fault stable point
+  const du = Math.PI - ds;                       // post-fault unstable point
+  const dcr = Math.acos((Pm * (du - d0) + Ppost * Math.cos(du)) / Ppost);
+  const alpha = ws * Pm / (2 * H);               // rad/s^2 during the fault
+  const Dcoef = 2 * zeta * Math.sqrt(Ppost * Math.cos(ds) * M);
+  const deg = r => r * 180 / Math.PI;
+
+  let sim = null;
+
+  function simulate(frac) {
+    const dc = d0 + frac * (dcr - d0);
+    const tc = Math.sqrt(2 * (dc - d0) / alpha);
+    const critical = Math.abs(frac - 1) < 1e-9;
+    const n = Math.round(Tend / DT) + 1;
+    const t = new Float64Array(n), d = new Float64Array(n), w = new Float64Array(n), pe = new Float64Array(n);
+    let turnIdx = -1, endIdx = n - 1, runaway = false, dampOn = false;
+    let x = d0, v = 0;
+    const f = (xx, vv, damp) => (Pm - Ppost * Math.sin(xx) - (damp ? Dcoef * vv : 0)) / M;
+    for (let i = 0; i <= endIdx; i++) {
+      const ti = i * DT; t[i] = ti;
+      if (ti <= tc) { x = d0 + 0.5 * alpha * ti * ti; v = alpha * ti; d[i] = x; w[i] = v; pe[i] = 0; continue; }
+      if (i > 0 && t[i - 1] < tc && ti > tc) { x = dc; v = alpha * tc; }   // start exactly at clearing
+      // RK4 step
+      const h = ti - Math.max(t[i - 1], tc);
+      const k1x = v, k1v = f(x, v, dampOn);
+      const k2x = v + 0.5 * h * k1v, k2v = f(x + 0.5 * h * k1x, k2x, dampOn);
+      const k3x = v + 0.5 * h * k2v, k3v = f(x + 0.5 * h * k2x, k3x, dampOn);
+      const k4x = v + h * k3v, k4v = f(x + h * k3x, k4x, dampOn);
+      const xn = x + h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x);
+      const vn = v + h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+      if (critical && xn >= du - 1e-4) { x = du; v = 0; }        // stalls at the unstable point
+      else { x = xn; v = vn; }
+      if (turnIdx < 0 && v <= 0 && !critical) { turnIdx = i; dampOn = true; }
+      d[i] = x; w[i] = v; pe[i] = Ppost * Math.sin(x);
+      if (!runaway && x > Math.PI) {
+        runaway = true;
+        endIdx = Math.min(i + Math.round(postSlipDuration / DT), endIdx);
+      }
+    }
+    if (critical) turnIdx = -1;
+    const Aacc = Pm * (dc - d0);
+    const Acap = Ppost * (Math.cos(dc) - Math.cos(du)) - Pm * (du - dc);
+    return { frac, dc, tc, critical, t, d, w, pe, turnIdx, endIdx, runaway, Aacc, Acap,
+             Tmax: t[endIdx] };
+  }
+
+  // areas at sample index i
+  function areas(i) {
+    const S = sim, ti = S.t[i];
+    const di = S.d[i];
+    const acc = ti < S.tc ? Pm * (di - d0) : S.Aacc;
+    let decTo = S.dc;
+    if (ti > S.tc) {
+      let lim = (S.turnIdx >= 0 && i > S.turnIdx) ? S.d[S.turnIdx] : di;
+      decTo = Math.min(Math.max(lim, S.dc), du);
+    }
+    const dec = Ppost * (Math.cos(S.dc) - Math.cos(decTo)) - Pm * (decTo - S.dc);
+    return { acc: Math.max(acc, 0), dec: Math.max(dec, 0), decTo };
+  }
+
+  // ---------------- drawing helpers ----------------
+  function setup(c) {
+    const ratio = window.devicePixelRatio || 1;
+    const w = c.clientWidth, h = c.clientHeight;
+    const pixelWidth = Math.round(w * ratio), pixelHeight = Math.round(h * ratio);
+    if (c.width !== pixelWidth) c.width = pixelWidth;
+    if (c.height !== pixelHeight) c.height = pixelHeight;
+    const g = c.getContext('2d');
+    g.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { g, w, h };
+  }
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // Draw ordinary text and italic math variables with upright subscripts on canvas.
+  function plotLabel(g, label, x, y) {
+    if (typeof label === 'string') {
+      g.fillText(label, x, y);
+      return;
+    }
+    const body = g.font;
+    const variable = 'italic 14px "Times New Roman", serif';
+    const subscript = '10px "Times New Roman", serif';
+    const runs = label.flatMap(part => {
+      if (typeof part === 'string') return [{ text: part, font: body, shift: 0 }];
+      const [symbol, sub] = part;
+      const base = { text: symbol, font: variable, shift: 0 };
+      return sub ? [base, { text: sub, font: subscript, shift: 3 }] : [base];
+    });
+    g.save();
+    const widths = runs.map(run => {
+      g.font = run.font;
+      return g.measureText(run.text).width;
+    });
+    const width = widths.reduce((total, value) => total + value, 0);
+    let left = x - (g.textAlign === 'center' ? width / 2 : g.textAlign === 'right' ? width : 0);
+    g.textAlign = 'left';
+    runs.forEach((run, index) => {
+      g.font = run.font;
+      g.fillText(run.text, left, y + run.shift);
+      left += widths[index];
+    });
+    g.restore();
+  }
+  function axes(g, box, xr, yr, xt, yt, xlabel, ylabel) {
+    const { x0, y0, x1, y1 } = box;
+    const X = v => x0 + (v - xr[0]) / (xr[1] - xr[0]) * (x1 - x0);
+    const Y = v => y1 - (v - yr[0]) / (yr[1] - yr[0]) * (y1 - y0);
+    g.strokeStyle = '#e6e9ee'; g.lineWidth = 1; g.font = '12px system-ui, sans-serif'; g.fillStyle = '#5f6b7a';
+    xt.forEach(v => { g.beginPath(); g.moveTo(X(v), y0); g.lineTo(X(v), y1); g.stroke();
+      g.textAlign = 'center'; g.fillText(v, X(v), y1 + 15); });
+    yt.forEach(v => { g.beginPath(); g.moveTo(x0, Y(v)); g.lineTo(x1, Y(v)); g.stroke();
+      g.textAlign = 'right'; g.fillText(v, x0 - 6, Y(v) + 4); });
+    g.strokeStyle = '#9aa4b1'; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    g.fillStyle = '#1f2933'; g.font = '13px system-ui, sans-serif'; g.textAlign = 'center';
+    plotLabel(g, xlabel, (x0 + x1) / 2, y1 + 33);
+    g.save(); g.translate(x0 - 42, (y0 + y1) / 2); g.rotate(-Math.PI / 2); plotLabel(g, ylabel, 0, 0); g.restore();
+    return { X, Y };
+  }
+  function curve(g, X, Y, fn, a, b, color, width, dash) {
+    g.beginPath(); g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []);
+    for (let k = 0; k <= 200; k++) { const x = a + (b - a) * k / 200, y = fn(x); k ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); }
+    g.stroke(); g.setLineDash([]);
+  }
+  function vline(g, X, box, xv, label, dash) {
+    g.strokeStyle = '#6b7685'; g.lineWidth = 1; g.setLineDash(dash || [2, 3]);
+    g.beginPath(); g.moveTo(X(xv), box.y0); g.lineTo(X(xv), box.y1); g.stroke(); g.setLineDash([]);
+    g.save(); g.fillStyle = '#3d4652'; g.font = '12px system-ui'; g.translate(X(xv) + 5, box.y0 + 6);
+    g.rotate(Math.PI / 2); g.textAlign = 'left'; plotLabel(g, label, 0, 0); g.restore();
+  }
+
+  // ---------------- panels ----------------
+  function drawPd(i) {
+    const c = document.getElementById('cPd'), { g, w, h } = setup(c);
+    g.clearRect(0, 0, w, h);
+    const box = { x0: 58, y0: 14, x1: w - 14, y1: h - 44 };
+    const { X, Y } = axes(g, box, [0, 180], [0, 2.5], w < 450 ? [0, 30, 60, 90, 120, 150, 180] : [0, 20, 40, 60, 80, 100, 120, 140, 160, 180],
+                          [0, 0.5, 1, 1.5, 2, 2.5], ['Rotor angle ', ['δ'], ' (degrees)'], ['Electrical power ', ['P', 'e'], ' (pu)']);
+    const S = sim, A = areas(i), di = Math.min(S.d[i], Math.PI);
+    // available decelerating area (light)
+    g.fillStyle = css('--avail-fill'); g.beginPath();
+    for (let k = 0; k <= 100; k++) { const x = S.dc + (du - S.dc) * k / 100; const p = Ppost * Math.sin(x);
+      k ? g.lineTo(X(deg(x)), Y(p)) : g.moveTo(X(deg(x)), Y(p)); }
+    g.lineTo(X(deg(du)), Y(Pm)); g.lineTo(X(deg(S.dc)), Y(Pm)); g.closePath(); g.fill();
+    // accelerating area
+    const accTo = S.t[i] < S.tc ? di : S.dc;
+    if (accTo > d0) { g.fillStyle = css('--acc-fill'); g.fillRect(X(deg(d0)), Y(Pm), X(deg(accTo)) - X(deg(d0)), Y(0) - Y(Pm)); }
+    // used decelerating area
+    if (A.decTo > S.dc) {
+      g.fillStyle = css('--dec-fill'); g.beginPath();
+      for (let k = 0; k <= 100; k++) { const x = S.dc + (A.decTo - S.dc) * k / 100; const p = Ppost * Math.sin(x);
+        k ? g.lineTo(X(deg(x)), Y(p)) : g.moveTo(X(deg(x)), Y(p)); }
+      g.lineTo(X(deg(A.decTo)), Y(Pm)); g.lineTo(X(deg(S.dc)), Y(Pm)); g.closePath(); g.fill();
+    }
+    // curves
+    curve(g, X, Y, x => Ppre * Math.sin(x * Math.PI / 180), 0, 180, css('--pre'), 1.6);
+    curve(g, X, Y, x => Ppost * Math.sin(x * Math.PI / 180), 0, 180, css('--post'), 3.2);
+    g.strokeStyle = css('--fault'); g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(0.004)); g.lineTo(X(180), Y(0.004)); g.stroke();
+    curve(g, X, Y, () => Pm, 0, 180, '#555', 1.4, [7, 5]);
+    g.fillStyle = '#333'; g.font = '12px system-ui'; g.textAlign = 'left';
+    plotLabel(g, [['P', 'm'], ' = 0.8 pu'], X(2), Y(Pm) - 6);
+    vline(g, X, box, deg(d0), [['δ', '0']]);
+    if (!S.critical) vline(g, X, box, deg(dcr), [['δ', 'cr']]);
+    vline(g, X, box, deg(S.dc), S.critical ? [['δ', 'c'], ' = ', ['δ', 'cr']] : [['δ', 'c']], [6, 4]);
+    vline(g, X, box, deg(du), [['δ', 'u']]);
+    // rotor state dot
+    if (S.d[i] <= Math.PI + 0.01) {
+      g.fillStyle = css('--post'); g.strokeStyle = '#fff'; g.lineWidth = 2;
+      g.beginPath(); g.arc(X(deg(di)), Y(S.pe[i]), 7, 0, 2 * Math.PI); g.fill(); g.stroke();
+      if (S.t[i] >= S.tc) { g.setLineDash([2, 2]); g.strokeStyle = '#333'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(X(deg(di)), Y(S.pe[i])); g.lineTo(X(deg(di)), Y(0)); g.stroke(); g.setLineDash([]); }
+    } else {
+      g.fillStyle = '#a12c1b'; g.font = 'bold 13px system-ui'; g.textAlign = 'right';
+      plotLabel(g, [['δ'], ' > 180° · Follow ', ['δ'], ' below'], box.x1 - 8, box.y0 + 18);
+    }
+  }
+
+  function drawSpeed(i) {
+    const c = document.getElementById('cSpeed'), { g, w, h } = setup(c);
+    g.clearRect(0, 0, w, h);
+    const S = sim;
+    let wmax = 0, wmin = 0;
+    for (let k = 0; k <= S.endIdx; k += 20) { wmax = Math.max(wmax, deg(S.w[k])); wmin = Math.min(wmin, deg(S.w[k])); }
+    const top = Math.ceil((wmax + 40) / 100) * 100, bot = Math.floor((wmin - 40) / 100) * 100;
+    const yt = []; const step = (top - bot) > 800 ? 200 : 100; for (let v = bot; v <= top; v += step) yt.push(v);
+    const box = { x0: 60, y0: 26, x1: w - 14, y1: h - 44 };
+    const { X, Y } = axes(g, box, [0, Tend], [bot, top], [0, 0.5, 1, 1.5, 2, 2.5, 3], yt,
+                          'Time since the fault started (s)', ['Relative speed ', ['δ̇'], ' (°/s)']);
+    g.fillStyle = '#1f2933'; g.font = '600 13px system-ui'; g.textAlign = 'center';
+    g.fillText(w < 470 ? 'Relative rotor speed' : 'Positive: angle increases · Negative: swings back', (box.x0 + box.x1) / 2, 16);
+    g.strokeStyle = '#888'; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(Tend), Y(0)); g.stroke();
+    g.beginPath(); g.moveTo(X(S.tc), box.y0); g.lineTo(X(S.tc), box.y1); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#3d4652'; g.font = '12px system-ui'; g.textAlign = 'left'; g.fillText('Clearing', X(S.tc) + 4, box.y0 + 12);
+    if (S.turnIdx > 0) { g.setLineDash([1, 3]); g.beginPath(); g.moveTo(X(S.t[S.turnIdx]), box.y0); g.lineTo(X(S.t[S.turnIdx]), box.y1); g.stroke();
+      g.setLineDash([]); g.fillText('Damping begins', X(S.t[S.turnIdx]) + 4, box.y1 - 6); }
+    // full trace faint, played part strong
+    const trace = (a, b, color, lw) => { g.beginPath(); g.strokeStyle = color; g.lineWidth = lw;
+      for (let k = a; k <= b; k += 10) { const yv = Math.min(Math.max(deg(S.w[k]), bot), top);
+        k === a ? g.moveTo(X(S.t[k]), Y(yv)) : g.lineTo(X(S.t[k]), Y(yv)); } g.stroke(); };
+    trace(0, S.endIdx, 'rgba(11,98,181,0.18)', 2); trace(0, i, css('--post'), 2.4);
+    g.fillStyle = css('--post'); g.beginPath(); g.arc(X(S.t[i]), Y(Math.min(Math.max(deg(S.w[i]), bot), top)), 5.5, 0, 2 * Math.PI); g.fill();
+  }
+
+  function drawAngle(i) {
+    const { g, w, h } = setup(document.getElementById('cAngle'));
+    g.clearRect(0, 0, w, h);
+    const box = { x0: 60, y0: 26, x1: w - 14, y1: h - 44 };
+    const step = sim.runaway ? 90 : 45;
+    const lastAngle = deg(sim.d[sim.endIdx]);
+    const top = Math.max(5 * step, Math.ceil(lastAngle / step) * step);
+    const ticks = Array.from({ length: top / step + 1 }, (_, index) => index * step);
+    const { X, Y } = axes(g, box, [0, Tend], [0, top], [0, 0.5, 1, 1.5, 2, 2.5, 3],
+      ticks, 'Time since the fault started (s)', ['Relative angle ', ['δ'], ' (degrees)']);
+    g.font = '600 13px system-ui';
+    g.fillStyle = '#1f2933';
+    g.textAlign = 'center';
+    g.fillText('Relative rotor angle', (box.x0 + box.x1) / 2, 16);
+    g.strokeStyle = '#a12c1b';
+    g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(X(0), Y(deg(du))); g.lineTo(X(Tend), Y(deg(du))); g.stroke();
+    g.strokeStyle = '#888';
+    g.beginPath(); g.moveTo(X(sim.tc), box.y0); g.lineTo(X(sim.tc), box.y1); g.stroke();
+    g.setLineDash([]);
+    g.textAlign = 'right';
+    g.font = '12px system-ui';
+    g.fillStyle = '#a12c1b';
+    plotLabel(g, ['Unstable angle ', ['δ', 'u']], box.x1 - 7, Y(deg(du)) - 6);
+    const trace = (end, color, width) => {
+      g.beginPath();
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.moveTo(X(0), Y(deg(sim.d[0])));
+      for (let k = 12; k < end; k += 12) g.lineTo(X(sim.t[k]), Y(deg(sim.d[k])));
+      g.lineTo(X(sim.t[end]), Y(deg(sim.d[end])));
+      g.stroke();
+    };
+    trace(sim.endIdx, 'rgba(0,90,67,0.18)', 2);
+    trace(i, '#005a43', 2.4);
+    g.fillStyle = '#005a43';
+    g.beginPath(); g.arc(X(sim.t[i]), Y(deg(sim.d[i])), 5.5, 0, 2 * Math.PI); g.fill();
+  }
+
+  function updateEnergy(i) {
+    const { acc, dec } = areas(i);
+    const maximum = Math.max(sim.Acap, 0);
+    const unrecovered = Math.max(acc - dec, 0);
+    const scale = Math.max(sim.Aacc, maximum, 0.01);
+    el('energy-gained').textContent = acc.toFixed(3);
+    el('energy-returned').textContent = dec.toFixed(3);
+    el('energy-unrecovered').textContent = unrecovered.toFixed(3);
+    el('gain-bar').style.width = 100 * acc / scale + '%';
+    el('return-bar').style.width = 100 * dec / scale + '%';
+    el('return-limit').style.width = 100 * maximum / scale + '%';
+    el('unrecovered-bar').style.width = 100 * unrecovered / scale + '%';
+  }
+
+  // ---------------- UI ----------------
+  const el = id => document.getElementById(id);
+  const timeS = el('time'), rateS = el('rate'), fracS = el('frac'), playB = el('play');
+  let idx = 0, playing = false, last = null, simTime = 0, animationFrame = null;
+
+  function stageText(i) {
+    const S = sim, ti = S.t[i];
+    if (ti < S.tc) return 'Fault on · Rotor accelerating';
+    if (S.d[i] > Math.PI) return 'Out of synchronism: rotor continues to slip';
+    if (S.critical && S.d[i] >= du - 1e-3) return 'Stalled at the unstable point';
+    if (S.d[i] > du) return 'Past the unstable angle · Rotor accelerating';
+    if (S.turnIdx > 0 && i >= S.turnIdx) return 'Swinging back, damping on';
+    return 'Cleared: rotor decelerating';
+  }
+  function statusText() {
+    const S = sim, s = el('status');
+    if (S.critical) { s.className = 'status critical'; s.textContent = 'CRITICAL: the rotor approaches the unstable equilibrium. The energy gained equals the maximum decelerating area.'; }
+    else if (S.runaway) { s.className = 'status unstable'; s.textContent = 'UNSTABLE: the energy gained exceeds the decelerating area available before the unstable angle. The rotor slips a pole.'; }
+    else { s.className = 'status stable'; s.textContent = 'STABLE: the network takes back the gained energy before the rotor reaches the unstable angle. The rotor swings back and settles.'; }
+  }
+  function updateRotors(i) {
+    // Slow the common rotation while preserving the model’s actual phase difference.
+    const gridAngle = 360 * 5 * sim.t[i];
+    const generatorAngle = gridAngle + deg(sim.d[i]);
+    el('grid-wheel').setAttribute('transform', 'rotate(' + (-gridAngle) + ' 64 27)');
+    el('generator-wheel').setAttribute('transform', 'rotate(' + (-generatorAngle) + ' 64 27)');
+
+    const relativeAngle = deg(sim.d[i]);
+    const angleOnDial = relativeAngle % 360;
+    el('relative-wheel').setAttribute('transform', 'rotate(' + (-angleOnDial) + ' 42 42)');
+    const angleRadians = angleOnDial * Math.PI / 180;
+    const arcX = 42 - 23 * Math.sin(angleRadians);
+    const arcY = 42 - 23 * Math.cos(angleRadians);
+    const largeArc = Math.abs(angleOnDial) > 180 ? 1 : 0;
+    const sweep = angleOnDial < 0 ? 1 : 0;
+    el('relative-arc').setAttribute('d', 'M42 19 A23 23 0 ' + largeArc + ' ' + sweep + ' ' + arcX + ' ' + arcY);
+    el('relative-angle').textContent = relativeAngle.toFixed(1) + '°';
+    el('relative-rate').textContent = Math.round(deg(sim.w[i])) + '°/s';
+
+    const differenceHz = sim.w[i] / (2 * Math.PI);
+    el('generator-frequency').textContent = ((ws + sim.w[i]) / (2 * Math.PI)).toFixed(2) + ' Hz';
+    const roundedDifference = Math.abs(differenceHz).toFixed(2);
+    el('rotor-difference').textContent = roundedDifference === '0.00'
+      ? 'Same electrical speed'
+      : 'Generator ' + (differenceHz > 0 ? 'faster' : 'slower') + ' by ' + roundedDifference + ' Hz';
+  }
+
+  function render() {
+    const i = Math.min(idx, sim.endIdx);
+    drawPd(i); drawAngle(i); drawSpeed(i);
+    updateEnergy(i);
+    updateRotors(i);
+    timeS.value = sim.t[i].toFixed(3); el('timeOut').textContent = sim.t[i].toFixed(3) + ' s';
+    el('rStage').textContent = stageText(i);
+    el('rDelta').textContent = deg(sim.d[i]).toFixed(1) + '°';
+    el('rSpeed').textContent = (Math.abs(deg(sim.w[i])) < 0.5 ? 0 : deg(sim.w[i])).toFixed(0) + '°/s';
+    el('rPe').textContent = sim.pe[i].toFixed(2) + ' pu';
+  }
+  function rebuild(frac) {
+    sim = simulate(frac);
+    timeS.max = sim.Tmax.toFixed(3);
+    el('fracOut').textContent = frac.toFixed(2);
+    el('clearingAngleOut').textContent = deg(sim.dc).toFixed(1) + '°';
+    el('tcOut').textContent = sim.tc.toFixed(3) + ' s (' + (sim.tc * 60).toFixed(1) + ' cycles)';
+    el('tcrOut').textContent = Math.sqrt(2 * (dcr - d0) / alpha).toFixed(3) + ' s';
+    document.querySelectorAll('[data-frac]').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.frac - frac) < 1e-9));
+    statusText(); idx = 0; simTime = 0; render();
+  }
+  function setPlaying(value) {
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    playing = value;
+    playB.textContent = value ? 'Pause' : 'Play';
+    last = null;
+    if (value) animationFrame = requestAnimationFrame(tick);
+  }
+  function tick(ts) {
+    if (!playing) return;
+    if (last !== null) {
+      simTime += (ts - last) / 1000 * 0.12 * (+rateS.value);
+      idx = Math.min(Math.round(simTime / DT), sim.endIdx);
+      render();
+      if (idx >= sim.endIdx) { setPlaying(false); return; }
+    }
+    last = ts; animationFrame = requestAnimationFrame(tick);
+  }
+  playB.onclick = () => { if (!playing && idx >= sim.endIdx) { idx = 0; simTime = 0; } setPlaying(!playing); };
+  el('replay').onclick = () => { idx = 0; simTime = 0; render(); setPlaying(true); };
+  timeS.oninput = () => { setPlaying(false); simTime = +timeS.value; idx = Math.round(simTime / DT); render(); };
+  rateS.oninput = () => { el('rateOut').textContent = (+rateS.value).toFixed(2) + '×'; };
+  fracS.oninput = () => { setPlaying(false); rebuild(+fracS.value); };
+  document.querySelectorAll('[data-frac]').forEach(b => b.onclick = () => { fracS.value = b.dataset.frac; setPlaying(false); rebuild(+b.dataset.frac); });
+  window.addEventListener('resize', render);
+  rebuild(0.85);
+})();
+</script>
+</body>
+</html>
