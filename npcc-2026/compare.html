@@ -5,124 +5,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NPCC fault comparison · Zhang Research Group</title>
 <style>*{box-sizing:border-box}
-:root{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#19373d;background:#f1f5f3;--green:#075e54;--line:#cbd9d5;--small:clamp(12px,.97vw,15px);--normal:clamp(14px,1.07vw,17px);font-size:var(--normal);font-variant-numeric:tabular-nums}
-body,h1,h2,p{margin:0}main{max-width:2048px;min-height:664px;height:100dvh;margin:auto;padding:clamp(8px,1.1vw,17px) clamp(10px,1.55vw,38px);display:flex;flex-direction:column;gap:clamp(6px,1vh,12px)}
-header,.headtools,.config,.presets,.event,.shared,.buspick,.mapctrl,.casepick,.datahead,.playrow,.jump,.events,label,.key{display:flex;align-items:center;gap:10px}
-header,.config,.shared,.datahead,.events{justify-content:space-between}
+:root{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#19373d;background:#f3f6f5;--green:#075e54;--line:#cbd9d5;--small:clamp(12px,.92vw,16px);font-size:clamp(14px,1.04vw,18px);font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}[hidden]{display:none!important}
+main{max-width:2190px;min-height:600px;height:100dvh;margin:auto;padding:clamp(7px,1.15vh,15px) clamp(9px,1.3vw,30px);display:flex;flex-direction:column;gap:clamp(5px,.85vh,11px)}
+header,.title,.headtools,.config,.presets,.event,.shared,.buspick,.mapctrl,.datahead,.playrow,label,.key,#equipment,#equipment span{display:flex;align-items:center;gap:9px}
+header,.config,.shared,.datahead{justify-content:space-between}
+.title{gap:16px}.title .back{padding-right:16px;border-right:1px solid var(--line);white-space:nowrap}
 a{color:var(--green);font-weight:650;text-underline-offset:3px}.back{font-size:var(--small);text-decoration:none}.back:hover{text-decoration:underline}
-h1{font-size:clamp(24px,2.24vw,38px);letter-spacing:-.032em;line-height:1.22;margin-top:3px}h2{font-size:1.13rem;letter-spacing:-.01em}
-button,select{font:inherit;font-weight:600;color:inherit;min-height:34px;padding:6px 11px;border:1px solid #b4c9c4;border-radius:7px;background:white;cursor:pointer}select{padding-right:5px}
-button:hover:not(:disabled),select:hover:not(:disabled){border-color:#278475;background-color:#edf9f5}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #338eca;outline-offset:2px}
-button:disabled,select:disabled{cursor:default;opacity:.68}
-.headtools,.event,.summary,.shared,.events,#total,#speed{font-size:var(--small)}
-.headtools span{font-weight:600;color:#506861;margin-right:6px}
-.presets{gap:0;border-radius:8px;background:#e0eae6;padding:3px}.presets button{background:transparent;border:0;padding:6px clamp(9px,1vw,22px)}
+h1{font-size:clamp(21px,1.82vw,35px);letter-spacing:-.032em;line-height:1.2}
+button,select{font:inherit;font-weight:600;color:inherit;min-height:30px;padding:4px 9px;border:1px solid #baccc7;border-radius:6px;background:white;cursor:pointer}select{padding-right:4px;min-width:0}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:#278475;background-color:#edf9f5}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,.choice:focus-within{outline:3px solid #338eca;outline-offset:2px}
+button:disabled,select:disabled{cursor:default}
+.headtools,.event,.shared,#total,#speed,.buspick,#phase{font-size:var(--small)}
+.headtools button{background:transparent;border-color:transparent}.headtools button:hover{background:white}
+.presets{gap:0;border-radius:7px;background:#dfeae6;padding:2px}.presets button{background:transparent;border:0;padding:4px clamp(8px,1.1vw,21px)}
 button.primary,.presets button[aria-pressed=true],button.primary:hover:not(:disabled){background:var(--green);color:white;border-color:var(--green)}
-label{gap:7px;font-weight:550}.event{gap:18px}.event select{font-size:var(--normal)}
-#viewer{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px;min-height:0}
-.panel{--ink:#007668;display:flex;flex-direction:column;border:1px solid var(--line);background:white;min-height:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #15333006}
-#right{--ink:#a64618}
-.casehead{padding:10px 16px 8px;border-top:4px solid var(--ink)}.casepick{justify-content:space-between}.model{color:var(--ink);letter-spacing:-.016em;font-weight:700;font-size:clamp(16px,1.35vw,25px);padding:0 6px 0 0;margin-left:-4px;background:white;border-color:transparent;min-height:30px;max-width:calc(100% - 122px)}
-.dispatch{min-height:30px;padding:3px 6px;font-size:var(--small)}.summary{color:#516966;margin-top:3px}
-.geo{position:relative;flex:2.28;min-height:0;background:#e2eced;overflow:hidden;border-block:1px solid #d6e2df}
+label{gap:6px;font-weight:550}.event{gap:15px}.config select{font-size:1rem}
+#bus{max-width:clamp(142px,14vw,280px)}
+.transport{padding:0;flex:none}
+.playrow{gap:10px}
+#play{min-width:92px;padding:3px 9px}
+#reset{font-size:20px;line-height:1;border-color:transparent;background:transparent;padding:1px 4px}
+#reset:hover{background:#dfeae6}
+#time{min-width:4.8em;font-size:1.06rem;font-weight:700;text-align:center}
+#phase{color:#496764;min-width:7.1em}#phase.fault{color:#a44110;font-weight:700}
+#total{white-space:nowrap}
+#speed{padding:3px 4px;border:1px solid transparent;min-height:28px;background:transparent}
+#scrub{width:100%;height:22px;flex:1;min-width:22px;accent-color:var(--green);cursor:pointer;margin:0}
+input{accent-color:var(--green)}
+#viewer{flex:1;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px;min-height:0}
+.panel{--ink:#007668;display:flex;flex-direction:column;border:1px solid var(--line);border-top:3px solid var(--ink);background:white;min-height:0;border-radius:9px;overflow:hidden}
+#right{--ink:#ad491b}
+.plot{flex:none;height:clamp(120px,18vh,260px);display:flex;flex-direction:column;padding:3px 13px 5px}
+.chartbox{flex:1;position:relative;min-height:0}.wave{cursor:ew-resize}
 canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
-.map{cursor:crosshair}.map:active{cursor:grabbing}.tip{pointer-events:none;position:absolute;border-radius:4px;background:#fffffff2;box-shadow:0 1px 5px #16343a1f;padding:4px 8px;bottom:7px;left:10px;color:#325455;font-weight:600}.tip{font-size:13px;background:#133e43;color:white;bottom:auto;white-space:nowrap;z-index:4;max-width:100%}
-.plot{flex:1;min-height:0;display:flex;flex-direction:column;padding:5px 14px 3px}.chartbox{flex:1;position:relative;min-height:0}.wave{cursor:ew-resize}
-.number{font-weight:700;font-size:clamp(18px,1.6vw,28px);color:var(--ink);white-space:nowrap}.datahead h2{font-size:clamp(14px,1.13vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.verdict{font-size:var(--small);font-weight:600;text-align:center;background:#f4f7f6;color:#526664;padding:4px 7px;min-height:25px;border-top:1px solid #d7e2df}
-.verdict.good{color:#075e43;background:#dcf3e7}.verdict.bad{color:#943420;background:#ffe7df}.verdict.warn{color:#875619;background:#fcf0cd}
-.shared{grid-column:1/-1;gap:8px}.shared button,.shared select,.jump button{min-height:30px;padding:4px 8px}.buspick,.mapctrl,.key,.jump{gap:6px}.buspick label{font-weight:650}#bus{max-width:clamp(147px,13vw,265px)}#signal{max-width:190px}.mapctrl button{font-weight:600}#minus,#plus{font-size:18px;line-height:1;padding:4px 9px}
-.transport{background:white;border-radius:10px;border:1px solid var(--line);padding:8px 13px;box-shadow:0 1px 5px #23403b06}
-.playrow{gap:12px}#play{min-width:101px}#time{font-size:1.22rem;font-weight:700;min-width:5.4em;text-align:center}#reset{font-size:20px;padding:2px 11px}#scrub{width:100%;flex:1;min-width:30px;accent-color:var(--green);cursor:pointer}input{accent-color:var(--green)}
-.events{margin-top:6px}.events b{color:var(--green);min-width:12em}.jump button{font-weight:550;background:#f3f7f5;border-color:#d0ded8}.autopause{font-weight:500}.autopause input{margin:0}
-#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;align-items:center;gap:12px;background:#f6faf8f2;border-radius:10px;font-size:1.18rem;font-weight:650;color:var(--green);z-index:9}
-#loading[hidden]{display:none}
-dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44;border:1px solid var(--line);color:#19373d;padding:26px;font-size:15px;line-height:1.55}dialog h2{font-size:23px}dialog h3{margin:15px 0 5px}dialog p{margin:10px 0}dialog form{float:right}dialog::backdrop{background:#092d31aa}
-
-.title{display:flex;align-items:center;gap:16px}.title .back{padding-right:16px;border-right:1px solid var(--line);white-space:nowrap}
-h1{margin:0;font-size:clamp(22px,1.9vw,36px)}
-.buspick,.mapctrl{font-size:var(--small)}.buspick select{font-size:var(--normal)}
-.shared{padding-inline:5px;gap:14px;flex:none}
-#equipment,#equipment span{display:flex;align-items:center}
-#equipment{gap:clamp(10px,1.25vw,24px);white-space:nowrap;font-weight:600}
+.number{font-weight:700;font-size:clamp(18px,1.45vw,28px);color:var(--ink);white-space:nowrap}
+.datahead h2{font-size:clamp(14px,1.08vw,21px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.cursor{position:absolute;pointer-events:none;left:-6px;top:-6px;width:12px;height:12px;border:2px solid white;background:var(--ink);border-radius:50%;box-shadow:0 0 0 1.25px #17383b9c;will-change:transform}
+.geo{position:relative;flex:1;min-height:0;background:#eef1ec;overflow:hidden;border-top:1px solid #cddbd7}
+.map{cursor:crosshair}.map:active{cursor:grabbing}
+.corner{position:absolute;top:9px;display:flex;flex-direction:column;background:#fffefaed;border:1px solid #ccd9d6;border-radius:6px;padding:4px 8px 5px;color:#344d50;box-shadow:0 1px 4px #1235310d}
+.modelbox{left:9px;align-items:flex-start}.ratebox{right:9px;align-items:flex-end}
+.choice{position:relative;font-size:clamp(14px,1.18vw,22px);font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-.015em;padding-right:17px;border-radius:3px}
+.choice:after{content:"";position:absolute;pointer-events:none;right:2px;top:36%;width:6px;height:6px;border-bottom:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+.choice select{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0}
+.choice:hover{color:#124d70}
+.summary,.share{font-size:var(--small);color:#41595c;white-space:nowrap;line-height:1.35}
+.dispatch{font-size:clamp(14px,1.1vw,21px);font-weight:650;background:transparent;border:none;padding:0;min-height:1.4em;line-height:1.35;color:#254247;margin:0}
+.dispatch:disabled{appearance:none;opacity:1;color:#415657}
+.verdict{position:absolute;right:10px;bottom:10px;font-size:var(--small);font-weight:650;padding:5px 9px;max-width:62%;background:#fffcf5ed;border:1px solid #b5ccc5;border-radius:5px;color:#374f50;pointer-events:none}
+.verdict.good{color:#06573d;background:#edfff6f2}
+.panel.stopped{--ink:#536060!important}.stopped canvas,.stopped .cursor{filter:grayscale(1);opacity:.73}
+.stopped .number{font-weight:600}.stopped .verdict{color:white;background:#3f5151;border-color:transparent}.stopped .geo{background:#e8ebea}
+.tip{pointer-events:none;position:absolute;border-radius:4px;padding:4px 8px;font-weight:600;font-size:13px;background:#133e43;color:white;white-space:nowrap;z-index:4;max-width:100%}
+.shared{padding-inline:4px;gap:12px;flex:none}
+#equipment{gap:clamp(8px,1.05vw,23px);white-space:nowrap;font-weight:600}
 #equipment span{gap:3px}#equipment svg{display:block;flex:none}
-#legend{flex:1;max-width:clamp(225px,24vw,430px);font-size:clamp(11px,.9vw,15px);font-weight:600;white-space:nowrap}
-.scale{flex:1}.scale i{display:block;border-radius:3px;height:10px;box-shadow:inset 0 0 0 1px #1725301a}
+#legend{flex:1;max-width:clamp(195px,24vw,450px);font-size:clamp(11px,.89vw,15px);font-weight:600;white-space:nowrap}
+.scale{flex:1}.scale i{display:block;border-radius:3px;height:9px;box-shadow:inset 0 0 0 1px #1725301a}
 .labels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:1px}
 .labels b{font-weight:550}.labels b:nth-child(2){text-align:center;font-weight:700}.labels b:last-child{text-align:right}
-.mapctrl [aria-pressed=true]{border-color:#347569;color:#075e54;background:#e3f1ed}
-.cursor{position:absolute;pointer-events:none;left:-6px;top:-6px;width:12px;height:12px;border:2px solid white;background:var(--ink);border-radius:50%;box-shadow:0 0 0 1.25px #17383b9c;will-change:transform}
-.halt{position:absolute;top:9px;right:9px;pointer-events:none;background:#354343ef;color:white;border-radius:4px;padding:5px 9px;font-size:var(--small);font-weight:650;box-shadow:0 1px 5px #23403b17}
-.panel.stopped{--ink:#5e6a6b!important}.stopped canvas,.stopped .cursor{filter:grayscale(1);opacity:.72}
-.stopped .number{font-weight:600}.stopped .verdict{color:#fff;background:#4b595a}
-.stopped .geo{background:#e8ebea}
-.casehead{flex:none}.model,.dispatch{min-width:0}
-.datahead{gap:6px}.chartbox{margin-top:1px}
-#loading[hidden],.cursor[hidden],.halt[hidden]{display:none}
-@media(max-height:820px){
- main{padding-block:8px;gap:6px}
- .casehead{padding-block:5px}.plot{padding-block:3px}
- .transport{padding:6px 12px}.events{margin-top:4px}
- .verdict{padding-block:3px;min-height:23px}
- .events button,.mapctrl button{min-height:27px;padding-block:3px}
- .geo{flex:2.18}
-}
+.mapctrl{gap:5px}.mapctrl button{padding:3px 8px;min-height:28px}.mapctrl [aria-pressed=true]{border-color:#478175;color:#075e54;background:#e3f1ed}
+#minus,#plus{font-size:17px;line-height:1;padding:3px 8px}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;align-items:center;gap:12px;background:#f6faf8f2;border-radius:10px;font-size:1.18rem;font-weight:650;color:var(--green);z-index:9}
+dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44;border:1px solid var(--line);color:#19373d;padding:26px;font-size:15px;line-height:1.55}dialog h2{font-size:23px}dialog h3{margin:15px 0 5px}dialog p{margin:10px 0}dialog form{float:right}dialog::backdrop{background:#092d31aa}
+.autopause{cursor:pointer;font-size:15px;font-weight:550}.autopause input{margin:0 4px 0 0}
 @media(max-width:1250px){
- .event,.title{gap:9px}.title .back{padding-right:9px}.presets button{padding-inline:8px}
+ .event,.title{gap:9px}.title .back{padding-right:9px}
+ .presets button{padding-inline:8px}
  .config{gap:6px}.event label,.buspick label{gap:4px}.config select{padding-inline:4px}
  .event select,.buspick select,.presets button{font-size:13px}
  #bus{max-width:144px}.shared{gap:8px}.mapctrl button{padding-inline:6px}
  #equipment{gap:8px}#equipment span{gap:1px}
- .casehead{padding-inline:11px}
 }
 @media(max-width:1110px){
- #mode{display:none}.presets button{padding-inline:6px}.event{gap:7px}
+ .presets button{padding-inline:6px}.event{gap:7px}
  .event select,.buspick select,.presets button{font-size:12px}#bus{max-width:122px}
  .shared{font-size:12px;padding-inline:0}#legend{max-width:194px}
- #viewer{gap:10px}.mapctrl{gap:4px}.mapctrl button{padding-inline:5px}
- #equipment{gap:5px}.model{font-size:16px}.casepick{gap:3px}
+ #viewer{gap:8px}.mapctrl{gap:4px}.mapctrl button{padding-inline:5px}
+ #equipment{gap:5px}.corner{top:6px;padding:3px 5px}.modelbox{left:6px}.ratebox{right:6px}
 }
 @media(max-width:985px){
- main{height:auto;min-height:100dvh}
- .config,.shared,.events{flex-wrap:wrap;gap:7px;justify-content:space-between}
- #viewer{grid-template-rows:max(478px,58vh)}.panel{min-height:445px}
- .dispatch{max-width:40%}.model{font-size:15px}
- .headtools{gap:4px}.headtools button{padding:5px 8px}
- .casepick{gap:3px}.verdict{min-height:42px}
- .events b{min-width:0}.autopause{margin-left:auto}.buspick select{font-size:13px}
- .buspick{gap:8px}#bus{max-width:200px}.mapctrl{margin-left:auto}
- .title{gap:3px;flex-direction:column;align-items:flex-start}.title .back{border:none}
- .shared #legend{min-width:162px}.casehead{min-height:73px}
+ .config,.shared{flex-wrap:wrap;gap:5px}.title .back{display:none}
+ #equipment{font-size:11px}.shared #legend{min-width:155px}.mapctrl{margin-left:auto}
+ .headtools{gap:4px}.headtools button{padding:4px 6px}
+ .presets{order:0}.event{order:2}.buspick{order:1}#bus{max-width:170px}
+ .playrow{gap:5px}.verdict{max-width:80%}
 }
 @media(max-width:740px){
- main{padding:9px}h1{font-size:20px}.back{font-size:12px}
- .headtools{flex-direction:column;align-items:stretch}
- .headtools button{font-size:11px;padding:4px;min-height:27px;white-space:nowrap}
- #viewer{display:flex;flex-direction:column}.panel{min-height:423px;height:62vh}
- .casehead{min-height:0}.verdict{min-height:25px}.model{font-size:clamp(12px,3.85vw,16px);max-width:calc(100% - 102px)}.dispatch{font-size:11px}
- .presets,.event,.buspick{width:100%;justify-content:space-between}.presets button{padding:5px;flex:1;font-size:12px}
- .event{gap:6px}.event label{font-size:11px;gap:2px}.event select,.buspick select{font-size:12px;padding:4px}
- #bus{max-width:39vw}#signal{max-width:41vw}.mapctrl button{font-size:11px}
- .playrow{gap:5px}.transport{position:sticky;top:0;z-index:5;padding:6px}
- .events{gap:5px}.jump{order:3;flex-wrap:wrap;gap:4px}
- .jump button{font-size:11px;padding:3px 5px;min-height:26px}
- .autopause{font-size:10px}#time{font-size:14px;min-width:60px}#total{display:none}
- #play{min-width:73px;padding:5px}#speed{max-width:78px;padding:4px 0}#reset{padding:0 7px}
- #equipment{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:1px 7px;font-size:12px}
- .shared{gap:6px}#legend{max-width:none;flex:1 0 100%}.mapctrl{margin:auto;gap:8px}
- .verdict{font-size:11px}.summary{font-size:11px}
+ main{height:auto;min-height:100dvh;padding:7px}
+ h1{font-size:19px}.headtools{flex-direction:column;align-items:stretch;gap:1px}
+ .headtools button{font-size:11px;padding:2px;min-height:23px;white-space:nowrap}
+ #viewer{display:flex;flex-direction:column}
+ .panel{min-height:362px;height:calc(67vw + 167px);max-height:605px}
+ .plot{height:clamp(103px,25vw,136px);padding:3px 9px 4px}
+ .datahead h2{font-size:13px}.number{font-size:16px}
+ .presets,.event,.buspick{width:100%;justify-content:space-between}
+ .presets button{padding:4px;flex:1;font-size:12px}.event,.buspick{font-size:11px;gap:3px}
+ .event{order:1}.buspick{order:2}.config select{font-size:12px;padding:3px}
+ #bus{max-width:42vw}#signal{max-width:43vw}.mapctrl button{font-size:11px}
+ .playrow{gap:4px}.transport{position:sticky;top:0;z-index:5;background:#f3f6f5;padding:4px 0}
+ #time{min-width:53px;font-size:13px}#phase,#total{display:none}
+ #play{min-width:70px;padding:4px;font-size:13px}#speed{max-width:78px;padding:3px 0}#reset{padding:0 4px}
+ #equipment{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:2px 4px;font-size:12px}
+ .shared{gap:6px}#legend{max-width:none;flex:1 0 100%}.mapctrl{margin:auto;gap:7px}
+ .verdict{font-size:11px;bottom:3px;right:4px;max-width:86%}.summary,.share{font-size:11px}
 }
-@media(max-width:370px){.config select{max-width:115px}.datahead h2{font-size:12px}.events{gap:4px}.events .autopause{font-size:10px}.jump button{font-size:10px}.playrow{gap:3px}.playrow #speed{max-width:67px}}
-@media print{.headtools,.transport{display:none}}
-@media(max-width:385px){.casepick{flex-wrap:wrap}.casepick .model{max-width:100%;font-size:15px}.casepick .dispatch{max-width:100%}.casehead{padding-block:5px}.panel{min-height:445px}}
-@media(max-width:822px) and (min-width:741px){.model{font-size:13px}.casehead{padding-inline:7px}.casepick .dispatch{font-size:11px}}</style>
+@media(max-width:370px){.config select{max-width:113px}.playrow{gap:3px}.playrow #speed{max-width:67px}.choice,.dispatch{font-size:13px}.datahead h2{font-size:12px}}
+@supports (height:1cqh){
+ @media(min-width:741px){
+  #viewer{container-type:size}
+  .plot{height:clamp(clamp(110px,18vh,260px),calc(100cqh - 33.7cqw - 22px),min(27vh,355px))}
+  @container (max-width:1090px){
+   .plot{height:clamp(18vh,calc(100cqh - 33.7cqw - 59px),28vh)}
+  }
+ }
+}
+@media(min-width:741px) and (max-width:985px){
+ .config{display:grid;grid-template-columns:auto 1fr 1fr}
+ .config .presets{grid-column:1;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;gap:1px}
+ .presets button:first-child{grid-column:1/3}
+ .config .event,.config .buspick{grid-column:2/4;justify-content:flex-end;gap:12px}
+ .config .event{grid-row:1}.config .buspick{grid-row:2}
+ .config #bus{max-width:180px}
+}
+@media(max-width:820px) and (orientation:portrait){
+ main{height:auto;min-height:100dvh}
+ #viewer{display:flex;flex-direction:column;container-type:normal}
+ .panel{min-height:360px;height:calc(67vw + 170px)}
+ .plot{height:clamp(103px,25vw,153px)}
+}
+@media print{.headtools,.transport{display:none}}</style>
 </head>
 <body>
 <main id="app">
 <header>
   <div class="title"><a class="back" id="home" href="./#matlab-cases">‹ NPCC scenarios</a>
   <h1>Can the grid ride through the same fault?</h1></div>
-  <div class="headtools"><span id="mode">Zhang Research Group</span><button id="about" title="Read assumptions and definitions">Study notes</button><button id="full" title="Toggle full screen (F)">⛶ Full screen</button></div>
+  <div class="headtools"><span id="mode" hidden></span><button id="about" title="Read assumptions and definitions">Study notes</button><button id="full" title="Toggle full screen (F)">⛶ Full screen</button></div>
 </header>
 <div class="config">
  <div class="presets" role="group" aria-label="Preset comparisons"><button data-preset="0" aria-pressed="true">2026 vs. 2030</button><button data-preset="1" aria-pressed="false">GFL vs. GFM</button><button data-preset="2" aria-pressed="false">Change dispatch</button></div>
@@ -138,45 +159,48 @@ h1{margin:0;font-size:clamp(22px,1.9vw,36px)}
  <div class="playrow">
   <button id="play" class="primary" title="Play or pause both runs (Space)">▶ Play</button>
   <button id="reset" aria-label="Return to start" title="Restart at zero (R)">↺</button>
-  <output id="time">0.000 s</output><input type="range" min="0" max="11.1" step="0.001" value="0" id="scrub" aria-label="Simulation time">
+  <output id="time">0.000 s</output><span id="phase">Before fault</span>
+  <input type="range" min="0" max="11.1" step="0.001" value="0" id="scrub" aria-label="Simulation time">
   <span id="total">11.1 s</span>
   <select id="speed" aria-label="Speed" title="Auto slows down near the fault"><option value="auto">Auto speed</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
  </div>
- <div class="events"><b id="phase">Before fault</b>
-  <div class="jump"><button id="onset">Fault at 1.0 s</button><button id="clear">Clearing at 1.1 s</button><button id="after">0.5 s after clearing</button><button id="finish">Show results</button></div>
-  <label class="autopause"><input type="checkbox" id="hold"> Pause 0.5 s after clearing</label>
- </div>
+</div>
+<div id="viewer">
+ <section class="panel" id="left" aria-label="Left case"></section>
+ <section class="panel" id="right" aria-label="Right case"></section>
+ <div id="loading" role="status">Loading the two recorded runs…</div>
 </div>
  <div class="shared">
   <div id="equipment" aria-label="Map symbols"></div>
   <div class="key" id="legend" aria-label="Map color scale"></div>
   <div class="mapctrl"><button id="fit" title="Fit the entire NPCC network">Network</button><button id="near" title="Zoom to the fault area">Fault area</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
  </div>
-<div id="viewer">
- <section class="panel" id="left" aria-label="Left case"></section>
- <section class="panel" id="right" aria-label="Right case"></section>
- <div id="loading" role="status">Loading the two recorded runs…</div>
-</div>
 </main>
 <template id="panel">
- <div class="casehead">
-  <div class="casepick"><select class="model" aria-label="Network model"></select><select class="dispatch" aria-label="Queue dispatch"></select></div>
-  <div class="summary"></div>
- </div>
- <div class="geo">
-  <canvas class="map" aria-label="Voltage across the network. Click a bus to select it on both maps."></canvas>
-  <div class="halt" hidden></div><div class="tip" hidden></div>
- </div>
  <div class="plot">
   <div class="datahead"><h2></h2><strong class="number"></strong></div>
   <div class="chartbox"><canvas class="wave" aria-label="Selected bus voltage over time. Select a time to seek both runs."></canvas><span class="cursor" aria-hidden="true" hidden></span></div>
  </div>
- <div class="verdict" role="status"></div>
+ <div class="geo">
+  <canvas class="map" aria-label="Voltage across the network. Click a bus to select it on both maps."></canvas>
+  <div class="corner modelbox">
+   <div class="choice"><span class="modelname" aria-hidden="true"></span><select class="model" aria-label="Network model"></select></div>
+   <span class="share"></span>
+  </div>
+  <div class="corner ratebox">
+   <select class="dispatch" aria-label="Queue dispatch"></select>
+   <span class="summary"></span>
+  </div>
+  <div class="verdict" role="status" hidden></div>
+  <div class="tip" hidden></div>
+ </div>
 </template>
 <dialog id="notes">
  <form method="dialog"><button aria-label="Close study notes">×</button></form>
  <h2>How to read the comparison</h2>
- <p>Both maps use the same event, clock, scale and selected bus. Each dot follows the recorded waveform for the selected bus. The map uses the MATLAB parula palette, centered at 1.0 pu for voltage magnitude and at 0° for angle change. The color saturates at the scale limits. Choose a bus on either map, drag to pan, or select a point on a trace to move through both runs. Press Space to play or pause and R to reset.</p>
+ <p>Both maps use the same event, clock, scale and selected bus. Each dot follows the recorded waveform for the selected bus. The map uses the MATLAB parula palette, centered at 1.0 pu for voltage magnitude and at 0° for angle change. The color saturates at the scale limits. Choose a bus on either map, drag to pan, or select a point on a trace to move through both runs. Press Space to play or pause and R to reset. Drag the time slider to review a specific instant.</p>
+ <h3>Playback</h3>
+ <label class="autopause"><input type="checkbox" id="hold"> Pause 0.5 s after clearing</label>
  <h3>The opening case</h3>
  <p>A temporary three-phase fault starts at CE UG (bus 78) at 1.000 s. The fault clears after six cycles at 60 Hz. The 78–80 line stays in service. Watch Northport (bus 80) at 1.600 s, half a second after clearing.</p>
  <h3>Models and dispatch</h3>
@@ -283,7 +307,7 @@ const pcs=['left','right'].map((key,j)=>{
  model.setAttribute('aria-label',(j?'Right':'Left')+' model');rate.setAttribute('aria-label',(j?'Right':'Left')+' queue dispatch');
  return {el,model,rate,q,map:q('map'),wave:q('wave'),ink:j?'#ac4818':'#007668'};
 });
-if(offline){$('mode').textContent='Offline · 240 runs';$('home').textContent='NPCC scenarios';$('home').removeAttribute('href');$('source').href='https://zhangzia.github.io/zhang-lab/npcc-2026/#matlab-cases';$('source').textContent='Online case catalog ↗'}
+if(offline){$('home').textContent='NPCC · Offline';$('home').removeAttribute('href');$('source').href='https://zhangzia.github.io/zhang-lab/npcc-2026/#matlab-cases';$('source').textContent='Online case catalog ↗'}
 let metric='vm',selected=80,time=0,duration=11.1,on=1,off=1.1,marker=1.6,token=0,ready=false,playing=false,prev=0,raf=0,view={x:500,y:337,z:1},autoHeld=false;
 const pointsByModel=new Map();
 const setRate=(p,v)=>{
@@ -381,13 +405,18 @@ async function update(resetView=false){
   pcs.forEach((p,i)=>{
    Object.assign(p,loaded[i]);
    const d=p.d;
-   p.q('summary').textContent=d.bus.length+' buses   ·   '+(+d.ibrSharePct).toFixed(2)+'% IBR generation   ·   '+(d.loadGrowthPct>0?'Load +'+(+d.loadGrowthPct).toFixed(2)+'%':'Reference demand');
+   const name={'original-base':'NPCC 2013','updated-base':'NPCC 2026','future-gfl':'NPCC 2030 GFL','future-gfm':'NPCC 2030 GFM'}[p.model.value];
+   p.q('modelname').textContent=name;
+   p.model.title=p.model.selectedOptions[0].textContent;
+   p.q('share').textContent=(+d.ibrSharePct).toFixed(2)+'% IBR share';
+   p.q('summary').textContent=d.loadGrowthPct>0?'Load +'+(+d.loadGrowthPct).toFixed(2)+'%':d.bus.length+' buses';
+   p.q('ratebox').title=d.bus.length+' buses · '+(d.loadGrowthPct>0?'Load +'+(+d.loadGrowthPct).toFixed(2)+'%':'Reference demand');
+   p.q('modelbox').classList.toggle('future',!p.rate.disabled);
   });
   on=pcs[0].d.on;off=pcs[0].d.off;marker=off+.5;
   duration=Math.max(...pcs.map(p=>p.d.endTime));
-  duration=Math.round(duration*1e6)/1e6;
-  $('scrub').max=duration;$('total').textContent=duration.toFixed(3).replace(/0+$/,'')+' s';
-  $('clear').textContent='Clearing at '+off.toFixed(1)+' s';
+  // An early stop can fall between milliseconds. Snap the last slider tick to the actual sample.
+  $('scrub').max=duration.toFixed(3);$('total').textContent=duration.toFixed(3).replace(/0+$/,'')+' s';
   time=0;autoHeld=false;ready=true;
   selMenu();if(resetView&&view.z>1)focusFault();
   $('loading').hidden=true;updateLegend();draw();
@@ -437,8 +466,8 @@ function pin(c,label,x,y,w,h,tone){
 }
 function drawMap(p,idx){
  const canvas=surface(p.map);if(!canvas)return;
- const {c,w,h}=canvas,s=Math.min(w/1000,h/674)*view.z;
- const X=x=>w/2+(x-view.x)*s,Y=y=>h/2+(y-view.y)*s;
+ const {c,w,h}=canvas,roof=view.z===1&&w<545?49:0,s=Math.min((w-(view.z===1?6:0))/1000,(h-roof)/674)*view.z;
+ const X=x=>w/2+(x-view.x)*s,Y=y=>(h+roof)/2+(y-view.y)*s;
  p.scale=s;
  c.fillStyle='#eef1ec';c.fillRect(0,0,w,h);
  if(img.naturalWidth){c.globalAlpha=view.z>3?.16:.65;c.drawImage(img,X(0),Y(0),1000*s,674*s);c.globalAlpha=1}
@@ -567,12 +596,11 @@ function moveDot(p,idx){
  let result='';const done=time>=d.endTime-1e-6;
  const stopped=done&&d.status!=='Completed';
  p.el.classList.toggle('stopped',stopped);
- p.q('halt').hidden=!stopped;
- if(stopped)p.q('halt').textContent='Stopped at '+fmt(d.endTime);
+ p.q('verdict').hidden=!done&&!!pt&&Number.isFinite(v);
  if(done){
   const ok=d.status==='Completed',bad=d.status==='Angle limit';
   p.q('verdict').classList.add(ok?'good':bad?'bad':'warn');
-  result=ok?'Stable · 10 s after clearing within the angle limit':bad?'Unstable · '+(d.reason?.includes('Rotor')?'Rotor spread':'Angle excursion')+' reached 180° at '+fmt(d.endTime):'Indeterminate · Numerical stop at '+fmt(d.endTime);
+  result=ok?'Stable · 10 s after clearing':bad?'Unstable · '+(d.reason?.includes('Rotor')?'Rotor spread':'Angle excursion')+' reached 180° at '+fmt(d.endTime):'Indeterminate · Numerical stop at '+fmt(d.endTime);
  }else if(!pt)result='This model has no recording for the selected bus.';
  else if(!isFinite(v))result='Angle unavailable during low voltage.';
  else if(time<on)result='Pre-fault value   ·   '+writeValue(val(p,0,k));
@@ -599,7 +627,8 @@ function draw(){
  if(!ready)return;
  $('time').textContent=fmt(time);$('scrub').value=time;
  const atEnd=time>=duration-1e-6;
- $('phase').textContent=atEnd?'Recorded outcomes':time<on?'Before fault':time<off?'Fault on':Math.abs(time-marker)<.0001?'0.5 s after clearing':'After clearing';
+ $('phase').textContent=atEnd?'End of replay':time<on?'Before fault':time<off?'Fault on':'After clearing';
+ $('phase').classList.toggle('fault',time>=on&&time<off);
  $('play').textContent=playing?'Ⅱ Pause':atEnd?'▶ Replay':time>0?'▶ Resume':'▶ Play';
  $('fit').setAttribute('aria-pressed',String(view.z===1));
  $('near').setAttribute('aria-pressed',String(view.z>1));
@@ -667,8 +696,8 @@ for(const p of pcs){
  p.wave.onpointerdown=e=>{p.wave.setPointerCapture(e.pointerId);seek(e)};
  p.wave.onpointermove=e=>{if(p.wave.hasPointerCapture(e.pointerId))seek(e)};
 }
-$('play').onclick=toggle;$('reset').onclick=()=>go(0);$('onset').onclick=()=>go(on);$('clear').onclick=()=>go(off);$('after').onclick=()=>go(marker);$('finish').onclick=()=>go(duration);
-$('scrub').oninput=e=>go(Number(e.target.value));
+$('play').onclick=toggle;$('reset').onclick=()=>go(0);
+$('scrub').oninput=e=>go(+e.target.value>=+e.target.max?duration:+e.target.value);
 $('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(1/1.45);$('fit').onclick=()=>{view={x:500,y:337,z:1};draw()};$('near').onclick=focusFault;
 $('bus').onchange=e=>choose(+e.target.value,true);
 $('signal').onchange=e=>{metric=e.target.value;updateLegend();draw()};
