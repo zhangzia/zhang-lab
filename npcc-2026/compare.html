@@ -25,7 +25,13 @@ label{gap:6px;font-weight:550}.event{gap:15px}.config select{font-size:1rem}
 #bus{max-width:clamp(142px,14vw,280px)}
 .transport{padding:0;flex:none}
 .playrow{gap:10px}
-#play{min-width:92px;padding:3px 9px}
+#play{min-width:94px;padding:3px 8px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.playIcon{display:block;flex:none;width:0;height:0;border-left:10px solid currentColor;border-block:6px solid transparent}
+#play.running .playIcon{height:12px;width:10px;border:0;border-inline:3.5px solid currentColor}
+.repeat{gap:5px;font-size:var(--small);cursor:pointer;user-select:none}
+#loop{margin:0;width:15px;height:15px;accent-color:var(--green);cursor:pointer}
+.cursor.excess{border-radius:0;clip-path:polygon(0% 0%,100% 0%,50% 100%);left:-7px;top:-5px;width:14px;height:11px;background:#ac4908;border:none}
+.cursor.excess.high{clip-path:polygon(0% 100%,100% 100%,50% 0%)}
 #reset{font-size:20px;line-height:1;border-color:transparent;background:transparent;padding:1px 4px}
 #reset:hover{background:#dfeae6}
 #time{min-width:4.8em;font-size:1.06rem;font-weight:700;text-align:center}
@@ -60,6 +66,9 @@ canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-acti
 .stopped .number{font-weight:600}.stopped .verdict{color:white;background:#3f5151;border-color:transparent}.stopped .geo{background:#e8ebea}
 .tip{pointer-events:none;position:absolute;border-radius:4px;padding:4px 8px;font-weight:600;font-size:13px;background:#133e43;color:white;white-space:nowrap;z-index:4;max-width:100%}
 .shared{padding-inline:4px;gap:12px;flex:none}
+.scales{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;flex:1}
+.scales select{flex:none;min-height:27px;padding:2px 3px;font-size:clamp(12px,.87vw,15px);background:transparent}
+.scales #legend{margin-right:4px}
 #equipment{gap:clamp(8px,1.05vw,23px);white-space:nowrap;font-weight:600}
 #equipment span{gap:3px}#equipment svg{display:block;flex:none}
 #legend{flex:1;max-width:clamp(195px,24vw,450px);font-size:clamp(11px,.89vw,15px);font-weight:600;white-space:nowrap}
@@ -83,12 +92,13 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  .presets button{padding-inline:6px}.event{gap:7px}
  .event select,.buspick select,.presets button{font-size:12px}#bus{max-width:122px}
  .shared{font-size:12px;padding-inline:0}#legend{max-width:194px}
+ .scales{gap:3px}.scales select{font-size:11px;padding-inline:1px}
  #viewer{gap:8px}.mapctrl{gap:4px}.mapctrl button{padding-inline:5px}
  #equipment{gap:5px}.corner{top:6px;padding:3px 5px}.modelbox{left:6px}.ratebox{right:6px}
 }
 @media(max-width:985px){
  .config,.shared{flex-wrap:wrap;gap:5px}.title .back{display:none}
- #equipment{font-size:11px}.shared #legend{min-width:155px}.mapctrl{margin-left:auto}
+ #equipment{font-size:11px}.shared #legend{min-width:124px}.scales{min-width:302px}.mapctrl{margin-left:auto}
  .headtools{gap:4px}.headtools button{padding:4px 6px}
  .presets{order:0}.event{order:2}.buspick{order:1}#bus{max-width:170px}
  .playrow{gap:5px}.verdict{max-width:80%}
@@ -109,10 +119,11 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  #time{min-width:53px;font-size:13px}#phase,#total{display:none}
  #play{min-width:70px;padding:4px;font-size:13px}#speed{max-width:78px;padding:3px 0}#reset{padding:0 4px}
  #equipment{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:2px 4px;font-size:12px}
- .shared{gap:6px}#legend{max-width:none;flex:1 0 100%}.mapctrl{margin:auto;gap:7px}
+ .shared{gap:6px}.scales{flex:1 0 100%;gap:3px}.shared #legend{max-width:none;min-width:0;flex:1}
+ .scales select{font-size:11px;padding-inline:1px}#play{gap:4px}#loop{width:13px;height:13px}.repeat{gap:3px}.mapctrl{margin:auto;gap:7px}
  .verdict{font-size:11px;bottom:3px;right:4px;max-width:86%}.summary,.share{font-size:11px}
 }
-@media(max-width:370px){.config select{max-width:113px}.playrow{gap:3px}.playrow #speed{max-width:67px}.choice,.dispatch{font-size:13px}.datahead h2{font-size:12px}}
+@media(max-width:370px){.repeat{font-size:11px}#play{min-width:64px;padding:3px;font-size:12px}#reset{padding:0 2px}.config select{max-width:113px}.playrow{gap:3px}.playrow #speed{max-width:67px}.choice,.dispatch{font-size:13px}.datahead h2{font-size:12px}}
 @supports (height:1cqh){
  @media(min-width:741px){
   #viewer{container-type:size}
@@ -146,23 +157,24 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
   <div class="headtools"><span id="mode" hidden></span><button id="about" title="Read assumptions and definitions">Study notes</button><button id="full" title="Toggle full screen (F)">⛶ Full screen</button></div>
 </header>
 <div class="config">
- <div class="presets" role="group" aria-label="Preset comparisons"><button data-preset="0" aria-pressed="true">2026 vs. 2030</button><button data-preset="1" aria-pressed="false">GFL vs. GFM</button><button data-preset="2" aria-pressed="false">Change dispatch</button></div>
+ <div class="presets" role="group" aria-label="Preset comparisons"><button data-preset="0" aria-pressed="false">2026 vs. 2030</button><button data-preset="1" aria-pressed="true">GFL vs. GFM</button><button data-preset="2" aria-pressed="false">Change dispatch</button></div>
  <div class="event"><label>Fault <select id="fault" aria-label="Faulted bus and line">
- <option value="CE78">78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71">71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
- </select></label><label>Duration <select id="cycles"><option value="6">100 ms</option><option value="12">200 ms</option><option value="18">300 ms</option></select></label></div>
+ <option value="CE78">78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71" selected>71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
+ </select></label><label>Duration <select id="cycles"><option value="6">100 ms</option><option value="12" selected>200 ms</option><option value="18">300 ms</option></select></label></div>
   <div class="buspick">
    <label>Bus <select id="bus" aria-label="Bus to compare"></select></label>
-   <select id="signal" aria-label="Signal"><option value="vm">Voltage magnitude</option><option value="angle">Voltage angle change</option></select>
+   <select id="signal" aria-label="Signal"><option value="vm">Voltage magnitude</option><option value="angle" selected>Voltage angle change</option></select>
   </div>
 </div>
 <div class="transport">
  <div class="playrow">
-  <button id="play" class="primary" title="Play or pause both runs (Space)">▶ Play</button>
+  <button id="play" class="primary" title="Play or pause both runs (Space)"><span class="playIcon" aria-hidden="true"></span><span id="playTitle">Play</span></button>
   <button id="reset" aria-label="Return to start" title="Restart at zero (R)">↺</button>
   <output id="time">0.000 s</output><span id="phase">Before fault</span>
-  <input type="range" min="0" max="11.1" step="0.001" value="0" id="scrub" aria-label="Simulation time">
-  <span id="total">11.1 s</span>
-  <select id="speed" aria-label="Speed" title="Auto slows down near the fault"><option value="auto">Auto speed</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+  <input type="range" min="0" max="11.2" step="0.001" value="0" id="scrub" aria-label="Simulation time">
+  <span id="total">11.2 s</span>
+  <select id="speed" aria-label="Playback speed" title="Constant playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  <label class="repeat" title="Restart both runs together when the longer one ends"><input type="checkbox" id="loop">Loop</label>
  </div>
 </div>
 <div id="viewer">
@@ -172,7 +184,11 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
 </div>
  <div class="shared">
   <div id="equipment" aria-label="Map symbols"></div>
-  <div class="key" id="legend" aria-label="Map color scale"></div>
+  <div class="scales">
+   <div class="key" id="legend" aria-label="Map color scale"></div>
+   <select id="angleScale" aria-label="Map angle range" title="Color range on both maps"><option value="5">Map ±5°</option><option value="20" selected>Map ±20°</option><option value="60">Map ±60°</option></select>
+   <select id="yRange" aria-label="Waveform angle range" title="Vertical range on both waveforms"><option value="20" selected>Plot ±20°</option><option value="full">Plot full</option></select>
+  </div>
   <div class="mapctrl"><button id="fit" title="Fit the entire NPCC network">Network</button><button id="near" title="Zoom to the fault area">Fault area</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
  </div>
 </main>
@@ -199,10 +215,14 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  <form method="dialog"><button aria-label="Close study notes">×</button></form>
  <h2>How to read the comparison</h2>
  <p>Both maps use the same event, clock, scale and selected bus. Each dot follows the recorded waveform for the selected bus. The map uses the MATLAB parula palette, centered at 1.0 pu for voltage magnitude and at 0° for angle change. The color saturates at the scale limits. Choose a bus on either map, drag to pan, or select a point on a trace to move through both runs. Press Space to play or pause and R to reset. Drag the time slider to review a specific instant.</p>
+ <p>Both maps and plots start at ±20° for voltage angle change. Choose Map ±5° to see smaller swings. Triangles on a plot mark excursions beyond the displayed range. Choose Plot full to see the entire trace on a common scale. The numeric readout always shows the recorded value when available.</p>
  <h3>Playback</h3>
+ <p>Playback runs at a constant 0.5×, 1× or 2×. Loop restarts both runs together when the longer recording ends. Enabling the pause below turns off looping.</p>
  <label class="autopause"><input type="checkbox" id="hold"> Pause 0.5 s after clearing</label>
- <h3>The opening case</h3>
- <p>A temporary three-phase fault starts at CE UG (bus 78) at 1.000 s. The fault clears after six cycles at 60 Hz. The 78–80 line stays in service. Watch Northport (bus 80) at 1.600 s, half a second after clearing.</p>
+ <h3>Binghamton comparison</h3>
+ <p>A three-phase fault at Binghamton (bus 71, toward bus 45) starts at 1.000 s and clears at 1.200 s. The line stays in service. Watch the voltage angle change at IBR terminal 1072, connected to bus 72. Both NPCC 2030 cases use 75% queue dispatch. The left case uses GFM-based IBRs for the new resources and the right case uses GFL-based IBRs.</p>
+ <p><a href="#binghamton" id="goBing">Binghamton angle comparison</a> · <a href="#northport" id="goNorth">Northport voltage comparison</a></p>
+ <p>In the Northport comparison, the fault at CE UG (bus 78, toward bus 80) lasts 100 ms. Compare the NPCC 2026 and NPCC 2030 GFL cases at Northport (bus 80) at 1.600 s, half a second after clearing.</p>
  <h3>Models and dispatch</h3>
  <p>The NPCC 2026 update is the reference. NPCC 2030 represents hypothetical interconnections. The queue schedule sets the output of 41 new equivalents. Demand rises with that schedule. The IBR percentage includes storage and measures the share of real power generated by inverter-based resources.</p>
  <p>At equal dispatch the future cases start from matching power flows. The new inverter-based resources (IBRs) use grid-following (GFL) or grid-forming (GFM) controls. The GFL-based IBRs have a 1.2 pu current limit and the GFM-based IBRs have a 2.0 pu limit. Existing GFL-based IBRs keep their controls. The comparison therefore includes both control and current-limit effects.</p>
@@ -222,7 +242,7 @@ const npccSymbols = (() => {
   const circle = 'M0 -5.8 A5.8 5.8 0 1 1 0 5.8 A5.8 5.8 0 1 1 0 -5.8 Z';
   const box = 'M-7 -7 H7 V7 H-7 Z';
   const shapes = {
-    bus:  {body:'M-4.8 -1.15 H4.8 V1.15 H-4.8 Z', weight:0.7, defaultFill:'#000000'},
+    bus:  {body:'M-5.8 -1.85 H5.8 V1.85 H-5.8 Z', weight:0.72, defaultFill:'#405052'},
     sync: {body:circle, weight:1.2},
     gfl:  {body:'M-5 -5 H5 V5 H-5 Z', weight:1.2},
     gfm:  {body:box, weight:1.25, mark:circle, innerScale:0.85}
@@ -308,7 +328,7 @@ const pcs=['left','right'].map((key,j)=>{
  return {el,model,rate,q,map:q('map'),wave:q('wave'),ink:j?'#ac4818':'#007668'};
 });
 if(offline){$('home').textContent='NPCC · Offline';$('home').removeAttribute('href');$('source').href='https://zhangzia.github.io/zhang-lab/npcc-2026/#matlab-cases';$('source').textContent='Online case catalog ↗'}
-let metric='vm',selected=80,time=0,duration=11.1,on=1,off=1.1,marker=1.6,token=0,ready=false,playing=false,prev=0,raf=0,view={x:500,y:337,z:1},autoHeld=false;
+let metric='angle',mapLimit=20,selected=1072,time=0,duration=11.2,on=1,off=1.2,marker=1.7,token=0,ready=false,playing=false,prev=0,raf=0,view={x:500,y:337,z:1},autoHeld=false;
 const pointsByModel=new Map();
 const setRate=(p,v)=>{
  const future=p.model.value.startsWith('future-');
@@ -317,9 +337,11 @@ const setRate=(p,v)=>{
  rates.forEach(([val,pct])=>p.rate.add(new Option(pct+'% dispatch',val)));
  p.rate.value=v||'queue75';
 };
+const hasTwoFutureModels=()=>pcs.every(p=>p.model.value.startsWith('future-'));
 function setPreset(n){
  const [ml,rl,mr,rr]=presets[n];
  pcs.forEach((p,i)=>{p.model.value=i?mr:ml;setRate(p,i?rr:rl)});
+ if($('fault').value==='BI71'&&selected===71&&hasTwoFutureModels())selected=1072;
  update();
 }
 function flagPresets(){
@@ -383,6 +405,7 @@ function frame(p,t){
 function writeValue(v){return !Number.isFinite(v)?'—':metric==='vm'?v.toFixed(3)+' pu':v.toFixed(1)+'°'}
 function selMenu(){
  const all=new Map([...pcs[0].lookup,...pcs[1].lookup]);
+ if(selected===1072&&$('fault').value==='BI71'&&!pcs.every(p=>p.lookup.has(selected)))selected=71;
  if(!all.has(selected))selected=pcs[0].d.faultBus;
  const menu=$('bus');menu.replaceChildren();
  for(const [id,pt] of [...all].sort((a,b)=>a[0]-b[0])){
@@ -441,14 +464,16 @@ for(const [kind,label] of Object.entries(symbols)){
 // Use exactly the same parula samples for the scale and the network.
 const palette=(NP?.palette||[]).map(c=>'rgb('+c.join(',')+')');
 function updateLegend(){
- const labels=metric==='vm'?['≤ 0.8','1.0 pu','≥ 1.2']:['≤ −60°','0°','≥ +60°'];
+ const labels=metric==='vm'?['≤ 0.8','1.0 pu','≥ 1.2']:['≤ −'+mapLimit+'°','0°','≥ +'+mapLimit+'°'];
+ $('angleScale').hidden=$('yRange').hidden=metric==='vm';
+ $('equipment').querySelector('[data-equipment="bus"] path').setAttribute('fill',paint(metric==='angle'?0:1));
  $('legend').innerHTML='<div class="scale"><i></i><div class="labels">'+labels.map(l=>'<b>'+l+'</b>').join('')+'</div></div>';
  $('legend').querySelector('i').style.background='linear-gradient(to right,'+palette.join(',')+')';
  $('legend').setAttribute('aria-label',metric==='vm'?'Bus voltage magnitude in per unit':'Bus voltage angle change in degrees');
 }
 function paint(v){
  if(!Number.isFinite(v))return '#b7c0bf';
- return palette[clamp(Math.round(128+128*(metric==='vm'?(v-1)/.2:v/60)),0,256)];
+ return palette[clamp(Math.round(128+128*(metric==='vm'?(v-1)/.2:v/mapLimit)),0,256)];
 }
 function surface(el){
  const r=el.getBoundingClientRect(),w=r.width,h=r.height,dpr=Math.min(3,devicePixelRatio||1);
@@ -486,10 +511,10 @@ function drawMap(p,idx){
   const v=val(p,idx,pt.k);
   const m=scale*(pt.b===selected?1.12:1),r=m*(pt.kind==='gfm'?7:pt.kind==='sync'?5.8:5);
   const col=paint(v);
-  if((metric==='vm'&&v<.85)||(metric==='angle'&&Math.abs(v)>20)){
+  if((metric==='vm'&&v<.85)||(metric==='angle'&&Math.abs(v)>mapLimit)){
    c.save();c.globalAlpha=.19;c.fillStyle=col;c.beginPath();c.arc(x,y,r*2.1,0,2*Math.PI);c.fill();c.restore();
   }
-  npccSymbols.draw(c,pt.kind,x,y,m,pt.kind==='bus'?undefined:col);
+  npccSymbols.draw(c,pt.kind,x,y,m,col);
   p.visible.push({x,y,r,pt,v});
  }
  const [fx,fy]=pos(f);
@@ -567,7 +592,24 @@ function drawWave(p,extent){
  }
  c.restore();
  if(!pt){c.fillStyle='#334d54';c.fillText('Select a common bus to compare both runs.',(l+r)/2,(top+bot)/2)}
- p.axis={l,r,max:extentSec,X,Y};
+ // A short marker at the worst point of each clipped interval keeps extreme readings visible.
+ if(pt&&metric==='angle'){
+  let worst=null;
+  const mark=()=>{
+   if(!worst)return;
+   const x=X(worst.t),high=worst.v>0,y=high?top:bot,dy=high?6:-6;
+   c.fillStyle='#a24d0c';c.beginPath();c.moveTo(x,y);c.lineTo(x-4.5,y+dy);c.lineTo(x+4.5,y+dy);c.closePath();c.fill();
+   worst=null;
+  };
+  for(let i=0;i<d.t.length;i++){
+   const v=val(p,i,k);
+   if(!(Math.abs(v)>extent)){mark();continue}
+   if(worst&&v*worst.v<0)mark();
+   if(!worst||Math.abs(v)>Math.abs(worst.v))worst={v,t:d.t[i]};
+  }
+  mark();
+ }
+ p.axis={l,r,max:extentSec,X,Y,ymin,ymax};
 }
 function moveDot(p,idx){
  const pt=p.lookup.get(selected),d=p.d,k=pt?.k,v=val(p,idx,k);
@@ -586,7 +628,9 @@ function moveDot(p,idx){
     x+=frac*(next-x);
    }
   }
-  cursor.style.transform='translate3d('+a.X(x)+'px,'+a.Y(y)+'px,0)';
+  cursor.classList.toggle('excess',y<a.ymin||y>a.ymax);
+  cursor.classList.toggle('high',y>a.ymax);
+  cursor.style.transform='translate3d('+a.X(x)+'px,'+a.Y(clamp(y,a.ymin,a.ymax))+'px,0)';
  }
  const hd=p.q('datahead').querySelector('h2');
  hd.textContent=pt?pt.name+' · Bus '+pt.b+'  /  '+(metric==='vm'?'Voltage':'Voltage angle Δ'):'Bus '+selected+' is absent from this model';
@@ -610,14 +654,14 @@ function moveDot(p,idx){
 }
 let plotKey='';
 function ensurePlots(){
- const key=[metric,selected,duration,devicePixelRatio,...pcs.map(p=>[p.d.id,p.wave.clientWidth,p.wave.clientHeight].join(':'))].join('/');
+ const key=[metric,$('yRange').value,selected,duration,devicePixelRatio,...pcs.map(p=>[p.d.id,p.wave.clientWidth,p.wave.clientHeight].join(':'))].join('/');
  if(key===plotKey)return;
- let extent=metric==='vm'?1.2:180;
- for(const p of pcs){
+ let extent=metric==='vm'?1.2:20;
+ if(metric==='vm'||$('yRange').value==='full')for(const p of pcs){
   const k=p.lookup.get(selected)?.k;if(k==null)continue;
   for(let i=0;i<p.d.t.length;i++){
    const v=Math.abs(val(p,i,k));
-   if(isFinite(v)&&v>extent)extent=metric==='vm'?Math.ceil(v*10)/10:Math.ceil(v/30)*30
+   if(isFinite(v)&&v>extent)extent=metric==='vm'?Math.ceil(v*10)/10:v<=60?Math.ceil(v/10)*10:Math.ceil(v/30)*30
   }
  }
  for(const p of pcs)drawWave(p,extent);
@@ -629,7 +673,8 @@ function draw(){
  const atEnd=time>=duration-1e-6;
  $('phase').textContent=atEnd?'End of replay':time<on?'Before fault':time<off?'Fault on':'After clearing';
  $('phase').classList.toggle('fault',time>=on&&time<off);
- $('play').textContent=playing?'Ⅱ Pause':atEnd?'▶ Replay':time>0?'▶ Resume':'▶ Play';
+ $('play').classList.toggle('running',playing);
+ $('playTitle').textContent=playing?'Pause':atEnd?'Replay':time>0?'Resume':'Play';
  $('fit').setAttribute('aria-pressed',String(view.z===1));
  $('near').setAttribute('aria-pressed',String(view.z>1));
  ensurePlots();
@@ -639,13 +684,15 @@ function pause(){playing=false;cancelAnimationFrame(raf);if(ready)draw()}
 function go(t){if(!ready)return;pause();hideHover();time=clamp(t,0,duration);autoHeld=time>=marker-1e-7;draw()}
 function animate(now){
  if(!playing||!ready)return;
- const sp=$('speed').value;
- const speed=sp==='auto'?(time<on-.14?.65:time<off+.95?.12:time<3?.55:2):Number(sp);
- let next=Math.min(duration,time+speed*clamp((now-prev)/1000,0,.08));prev=now;
+ const speed=Number($('speed').value);
+ let next=time+speed*Math.max(0,(now-prev)/1000);prev=now;
+ if($('loop').checked&&next>=duration&&duration>0){
+  next%=duration;autoHeld=false;
+ }
  if($('hold').checked&&!autoHeld&&time<marker&&next>=marker&&marker<duration){
   next=marker;autoHeld=true;playing=false;
  }
- time=next;if(time>=duration)playing=false;draw();
+ time=Math.min(next,duration);if(time>=duration)playing=false;draw();
  if(playing)raf=requestAnimationFrame(animate)
 }
 function toggle(){
@@ -653,7 +700,7 @@ function toggle(){
  if(playing){pause();return}
  hideHover();
  if(time>=duration-1e-6){time=0;autoHeld=false}
- playing=true;prev=performance.now();raf=requestAnimationFrame(animate)
+ playing=true;prev=performance.now();draw();raf=requestAnimationFrame(animate)
 }
 function choose(b,pan){
  if(!ready)return;selected=b;$('bus').value=String(b);
@@ -697,11 +744,15 @@ for(const p of pcs){
  p.wave.onpointermove=e=>{if(p.wave.hasPointerCapture(e.pointerId))seek(e)};
 }
 $('play').onclick=toggle;$('reset').onclick=()=>go(0);
+$('loop').onchange=()=>{if($('loop').checked)$('hold').checked=false};
+$('hold').onchange=()=>{if($('hold').checked)$('loop').checked=false};
+$('angleScale').onchange=()=>{mapLimit=Number($('angleScale').value);updateLegend();draw()};
+$('yRange').onchange=()=>draw();
 $('scrub').oninput=e=>go(+e.target.value>=+e.target.max?duration:+e.target.value);
 $('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(1/1.45);$('fit').onclick=()=>{view={x:500,y:337,z:1};draw()};$('near').onclick=focusFault;
 $('bus').onchange=e=>choose(+e.target.value,true);
 $('signal').onchange=e=>{metric=e.target.value;updateLegend();draw()};
-$('fault').onchange=()=>{const key=$('fault').value;selected=key==='CE78'?80:flt[key][0];update(true)};
+$('fault').onchange=()=>{const key=$('fault').value;selected=key==='CE78'?80:key==='BI71'&&hasTwoFutureModels()?1072:flt[key][0];update(true)};
 $('cycles').onchange=()=>update();
 $all('[data-preset]').forEach(btn=>btn.onclick=()=>setPreset(+btn.dataset.preset));
 $('about').onclick=()=>{pause();$('notes').showModal()};
@@ -718,6 +769,20 @@ for(const p of pcs){sizes.observe(p.wave);sizes.observe(p.map)}
 window.addEventListener('resize',draw);
 img.onload=draw;
 if(NP)img.src=offline?'data:image/jpeg;base64,'+NP.map:'assets/basemap.jpg';
-setPreset(0);
+function demo(){
+ const north=location.hash.toLowerCase()==='#northport';
+ $('fault').value=north?'CE78':'BI71';$('cycles').value=north?'6':'12';
+ metric=$('signal').value=north?'vm':'angle';selected=north?80:1072;
+ mapLimit=20;$('angleScale').value='20';$('yRange').value='20';
+ view={x:500,y:337,z:1};
+ setPreset(north?0:1);
+}
+for(const link of [$('goNorth'),$('goBing')])link.onclick=e=>{
+ e.preventDefault();$('notes').close();
+ if(location.hash===link.hash)demo();else location.hash=link.hash;
+};
+window.addEventListener('hashchange',demo);
+$('speed').value='1';$('loop').checked=$('hold').checked=false;
+demo();
 })();</script>
 </body></html>
