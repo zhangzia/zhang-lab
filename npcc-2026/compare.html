@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NPCC fault comparison · Zhang Research Group</title>
+<style>*{box-sizing:border-box}
+:root{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#19373d;background:#f1f5f3;--green:#075e54;--line:#cbd9d5;--small:clamp(12px,.97vw,15px);--normal:clamp(14px,1.07vw,17px);font-size:var(--normal);font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}main{max-width:1800px;min-height:666px;height:100dvh;margin:auto;padding:clamp(10px,1.2vw,20px) clamp(12px,2vw,38px);display:flex;flex-direction:column;gap:clamp(8px,1.32vh,16px)}
+header,.headtools,.config,.presets,.event,.shared,.buspick,.mapctrl,.casepick,.datahead,.playrow,.jump,.events,label,.key{display:flex;align-items:center;gap:10px}
+header,.config,.shared,.datahead,.events{justify-content:space-between}
+a{color:var(--green);font-weight:650;text-underline-offset:3px}.back{font-size:var(--small);text-decoration:none}.back:hover{text-decoration:underline}
+h1{font-size:clamp(24px,2.24vw,38px);letter-spacing:-.032em;line-height:1.22;margin-top:3px}h2{font-size:1.13rem;letter-spacing:-.01em}
+button,select{font:inherit;font-weight:600;color:inherit;min-height:34px;padding:6px 11px;border:1px solid #b4c9c4;border-radius:7px;background:white;cursor:pointer}select{padding-right:5px}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:#278475;background-color:#edf9f5}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #338eca;outline-offset:2px}
+button:disabled,select:disabled{cursor:default;opacity:.68}
+.headtools,.event,.summary,.hint,.shared,.events,#total,#speed{font-size:var(--small)}
+.headtools span{font-weight:600;color:#506861;margin-right:6px}
+.presets{gap:0;border-radius:8px;background:#e0eae6;padding:3px}.presets button{background:transparent;border:0;padding:6px clamp(11px,1.4vw,24px)}
+button.primary,.presets button[aria-pressed=true],button.primary:hover:not(:disabled){background:var(--green);color:white;border-color:var(--green)}
+label{gap:7px;font-weight:550}.event{gap:18px}.event select{font-size:var(--normal)}
+#viewer{flex:1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px 14px;min-height:0}
+.panel{--ink:#007668;display:flex;flex-direction:column;border:1px solid var(--line);background:white;min-height:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 5px #15333006}
+#right{--ink:#a64618}
+.casehead{padding:10px 16px 8px;border-top:4px solid var(--ink)}.casepick{justify-content:space-between}.model{color:var(--ink);letter-spacing:-.016em;font-weight:700;font-size:clamp(17px,1.45vw,24px);padding:0 6px 0 0;margin-left:-4px;background:white;border-color:transparent;min-height:30px;max-width:66%}
+.dispatch{min-height:30px;padding:3px 6px;font-size:var(--small)}.summary{color:#516966;margin-top:3px}
+.geo{position:relative;flex:1.5;min-height:0;background:#e2eced;overflow:hidden;border-block:1px solid #d6e2df}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+.map{cursor:crosshair}.map:active{cursor:grabbing}.hint,.tip{pointer-events:none;position:absolute;border-radius:4px;background:#fffffff2;box-shadow:0 1px 5px #16343a1f;padding:4px 8px;bottom:7px;left:10px;color:#325455;font-weight:600}.tip{font-size:13px;background:#133e43;color:white;bottom:auto;white-space:nowrap;z-index:4;max-width:100%}
+.plot{flex:1;min-height:0;display:flex;flex-direction:column;padding:5px 14px 3px}.chartbox{flex:1;position:relative;min-height:0}.wave{cursor:ew-resize}
+.number{font-weight:700;font-size:clamp(18px,1.6vw,28px);color:var(--ink);white-space:nowrap}.datahead h2{font-size:clamp(14px,1.13vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verdict{font-size:var(--small);font-weight:600;text-align:center;background:#f4f7f6;color:#526664;padding:4px 7px;min-height:25px;border-top:1px solid #d7e2df}
+.verdict.good{color:#075e43;background:#dcf3e7}.verdict.bad{color:#943420;background:#ffe7df}.verdict.warn{color:#875619;background:#fcf0cd}
+.shared{grid-column:1/-1;gap:8px}.shared button,.shared select,.jump button{min-height:30px;padding:4px 8px}.buspick,.mapctrl,.key,.jump{gap:6px}.buspick label{font-weight:650}#bus{max-width:clamp(170px,18vw,324px)}#signal{max-width:190px}.mapctrl button{font-weight:600}#minus,#plus{font-size:18px;line-height:1;padding:4px 9px}
+.key{font-weight:600;color:#385253;white-space:nowrap}.key i{box-shadow:inset 0 0 0 1px #0001;border-radius:4px;height:10px;width:clamp(72px,9vw,155px);background:linear-gradient(to right,#a62132,#eb6730 50%,#efbc51 78.2%,#178974 89%,#3365b0)}.key i.ang{background:linear-gradient(to right,#4a50a5,#41afc6 39%,#adbbb6 50%,#dd9c39 61%,#9d293e)}
+.transport{background:white;border-radius:10px;border:1px solid var(--line);padding:10px 15px;box-shadow:0 1px 5px #23403b06}
+.playrow{gap:12px}#play{min-width:101px}#time{font-size:1.22rem;font-weight:700;min-width:5.4em;text-align:center}#reset{font-size:20px;padding:2px 11px}#scrub{width:100%;flex:1;min-width:30px;accent-color:var(--green);cursor:pointer}input{accent-color:var(--green)}
+.events{margin-top:8px}.events b{color:var(--green);min-width:12em}.jump button{font-weight:550;background:#f3f7f5;border-color:#d0ded8}.autopause{font-weight:500}.autopause input{margin:0}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;align-items:center;gap:12px;background:#f6faf8f2;border-radius:10px;font-size:1.18rem;font-weight:650;color:var(--green);z-index:9}
+#loading[hidden]{display:none}
+dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44;border:1px solid var(--line);color:#19373d;padding:26px;font-size:15px;line-height:1.55}dialog h2{font-size:23px}dialog h3{margin:15px 0 5px}dialog p{margin:10px 0}dialog form{float:right}dialog::backdrop{background:#092d31aa}
+@media(max-height:810px){main{padding-block:9px;gap:8px}.casehead{padding-block:6px}.plot{padding-top:3px}.transport{padding:7px 14px}.events{margin-top:6px}.geo{flex:1.38}.verdict{padding-block:3px;min-height:23px}}
+@media(max-width:1160px){#mode{display:none}.event{gap:7px}.presets button{padding:6px 10px}.key i{width:74px}.mapctrl button,.shared select{padding-inline:5px}.shared{font-size:12px}.casehead{padding-inline:11px}.key{gap:3px}}
+@media(max-width:970px){main{height:auto;min-height:100dvh}.config,.shared,.events{flex-wrap:wrap;gap:8px}#viewer{grid-template-rows:minmax(470px,57vh) auto}.panel{min-height:445px}.headtools{gap:4px}.mapctrl{order:3}.casepick{gap:4px}.dispatch{max-width:43%}.model{font-size:16px}#bus{max-width:220px}.headtools button{padding:5px 8px}.casehead{min-height:79px}.verdict{min-height:43px}.shared .key{order:4}.autopause{margin-left:auto}}
+@media(max-width:740px){main{padding:9px}h1{font-size:21px}.back{font-size:12px}.headtools{flex-direction:column;align-items:stretch}.headtools button{font-size:11px;padding:4px;min-height:27px;white-space:nowrap}#viewer{display:flex;flex-direction:column}.panel{min-height:410px;height:64vh}.shared{order:-1}.casehead{min-height:0}.verdict{min-height:25px}.presets,.event,.buspick{width:100%;justify-content:space-between}.presets button{padding:5px;flex:1;font-size:12px}.event{gap:6px}.event label{font-size:11px;gap:2px}.event select,.buspick select{font-size:12px;padding:4px}#bus{max-width:39vw}#signal{max-width:41vw}.mapctrl button{font-size:11px}.key i{width:50px}.key{font-size:10px}.playrow{gap:5px;flex-wrap:wrap}.transport{position:sticky;bottom:0;z-index:5;padding:7px}.events{gap:5px}.events b{min-width:0}.jump{order:3;flex-wrap:wrap;gap:4px}.jump button{font-size:11px;padding:3px 5px;min-height:26px}.autopause{font-size:10px}#time{font-size:14px;min-width:60px}#total{display:none}#play{min-width:73px;padding:5px}#speed{max-width:78px;padding:4px 0}#reset{padding:0 7px}}
+@media print{.headtools,.transport{display:none}}
+#legend .scale{display:flex;flex-direction:column;gap:2px;align-items:center;font-size:11px}
+#legend i{height:9px;width:clamp(112px,12vw,200px)}
+#legend .labels{display:flex;justify-content:space-between;width:100%}
+#legend .labels b{font-weight:600}
+@media(max-width:1080px){#legend i{width:94px}#legend .labels{font-size:10px}}
+@media(max-width:360px){.config select{max-width:112px}.mapctrl{width:100%;justify-content:center}.shared{justify-content:center}.casepick{flex-wrap:wrap}.casehead{height:auto}.datahead h2{font-size:12px}.events{gap:5px}.events .autopause{font-size:10px}.jump button{font-size:10px}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+  <div><a class="back" id="home" href="./#matlab-cases">‹ NPCC interconnection scenarios</a>
+  <h1>Can the grid ride through the same fault?</h1></div>
+  <div class="headtools"><span id="mode">Zhang Research Group</span><button id="about" title="Read assumptions and definitions">Study notes</button><button id="full" title="Toggle full screen (F)">⛶ Full screen</button></div>
+</header>
+<div class="config">
+ <div class="presets" role="group" aria-label="Preset comparisons"><button data-preset="0" aria-pressed="true">2026 vs. 2030</button><button data-preset="1" aria-pressed="false">GFL vs. GFM</button><button data-preset="2" aria-pressed="false">Change dispatch</button></div>
+ <div class="event"><label>Fault <select id="fault" aria-label="Faulted bus and line">
+ <option value="CE78">78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71">71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
+ </select></label><label>Duration <select id="cycles"><option value="6">100 ms</option><option value="12">200 ms</option><option value="18">300 ms</option></select></label></div>
+</div>
+<div id="viewer">
+ <section class="panel" id="left" aria-label="Left case"></section>
+ <section class="panel" id="right" aria-label="Right case"></section>
+ <div class="shared">
+  <div class="buspick">
+   <label>Bus <select id="bus" aria-label="Bus to compare"></select></label>
+   <select id="signal" aria-label="Signal"><option value="vm">Voltage magnitude</option><option value="angle">Voltage angle change</option></select>
+  </div>
+  <div class="key" id="legend" aria-label="Map color scale"></div>
+  <div class="mapctrl"><button id="fit" title="Fit the entire NPCC network">Network</button><button id="near" title="Zoom to the fault area">Fault area</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
+ </div>
+ <div id="loading" role="status">Loading the two recorded runs…</div>
+</div>
+<div class="transport">
+ <div class="playrow">
+  <button id="play" class="primary" title="Play or pause both runs (Space)">▶ Play</button>
+  <button id="reset" aria-label="Return to start" title="Restart at zero (R)">↺</button>
+  <output id="time">0.000 s</output><input type="range" min="0" max="11.1" step="0.001" value="0" id="scrub" aria-label="Simulation time">
+  <span id="total">11.1 s</span>
+  <select id="speed" aria-label="Speed" title="Auto slows down near the fault"><option value="auto">Auto speed</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+ </div>
+ <div class="events"><b id="phase">Before fault</b>
+  <div class="jump"><button id="onset">Fault at 1.0 s</button><button id="clear">Clearing at 1.1 s</button><button id="after">0.5 s after clearing</button><button id="finish">Show results</button></div>
+  <label class="autopause"><input type="checkbox" id="hold" checked> Pause 0.5 s after clearing</label>
+ </div>
+</div>
+</main>
+<template id="panel">
+ <div class="casehead">
+  <div class="casepick"><select class="model" aria-label="Network model"></select><select class="dispatch" aria-label="Queue dispatch"></select></div>
+  <div class="summary"></div>
+ </div>
+ <div class="geo">
+  <canvas class="map" aria-label="Voltage across the network. Click a bus to select it on both maps."></canvas>
+  <div class="hint">Select a bus on either map</div><div class="tip" hidden></div>
+ </div>
+ <div class="plot">
+  <div class="datahead"><h2></h2><strong class="number"></strong></div>
+  <div class="chartbox"><canvas class="wave" aria-label="Selected bus voltage over time. Select a time to seek both runs."></canvas></div>
+ </div>
+ <div class="verdict" role="status"></div>
+</template>
+<dialog id="notes">
+ <form method="dialog"><button aria-label="Close study notes">×</button></form>
+ <h2>How to read the comparison</h2>
+ <p>Both maps use the same event, clock, scale and selected bus. Choose a bus on either map, drag to pan, or select a point on a trace to move through both runs. Press Space to play or pause and R to reset.</p>
+ <h3>The opening case</h3>
+ <p>A temporary three-phase fault starts at CE UG (bus 78) at 1.000 s. The fault clears after six cycles at 60 Hz. The 78–80 line stays in service. Watch Northport (bus 80) at 1.600 s, half a second after clearing.</p>
+ <h3>Models and dispatch</h3>
+ <p>The NPCC 2026 update is the reference. NPCC 2030 represents hypothetical interconnections. The queue schedule sets the output of 41 new equivalents. Demand rises with that schedule. The IBR percentage includes storage and measures the share of real power generated by inverter-based resources.</p>
+ <p>At equal dispatch the future cases start from matching power flows. New units use grid-following (GFL) controls with a 1.2 pu current limit or grid-forming (GFM) controls with a 2.0 pu limit. Existing GFL units keep their controls. The comparison therefore includes both control and current-limit effects.</p>
+ <h3>Signals and stopping criteria</h3>
+ <p>Voltage magnitude is in per unit (pu). Angle change is the terminal voltage angle relative to bus 78, offset by its pre-fault value. Gray nodes and gaps indicate unavailable readings, including angles where either voltage is below 0.2 pu. A terminal voltage angle differs from a machine rotor angle.</p>
+ <p>The original MATLAB runs use a 180° screen on rotor excursion spread or monitored angle excursions. Stable means the simulation stayed within the screen for 10 s after clearing. An angle limit stops the run. A numerical stop is indeterminate. A stopped panel holds its last sample and leaves the rest of the trace blank.</p>
+ <p>These are 240 recorded simulations at 30 frames per second. The controls select existing cases. The 2013 benchmark and 2026 update have different equipment. The full queue schedule is a stress case and exceeds the estimated capacity at the swing bus.</p>
+ <a id="source" href="./#matlab-cases" target="_blank" rel="noopener">View the MATLAB case catalog ↗</a>
+</dialog>
+<script src="npcc_2026_queue_hypothesis/contingency_study/replays/network.js"></script>
+
+<script>'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const $all=s=>Array.from(document.querySelectorAll(s));
+const path='npcc_2026_queue_hypothesis/contingency_study/replays/';
+const NP=typeof replayNetwork==='object'?replayNetwork:null;
+const offline=$('runs')?JSON.parse($('runs').textContent):null;
+const models=[['updated-base','NPCC 2026'],['future-gfl','NPCC 2030 GFL'],['future-gfm','NPCC 2030 GFM'],['original-base','NPCC 2013 Benchmark']];
+const rates=[['queue25','25'],['queue37p5','37.5'],['half','50'],['queue62p5','62.5'],['queue75','75'],['queue87p5','87.5'],['full','100']];
+const flt={CE78:[78,80],NP80:[80,78],BI71:[71,45],ED43:[43,44],BI69:[69,71]};
+const presets=[['updated-base','queue75','future-gfl','queue75'],['future-gfm','queue75','future-gfl','queue75'],['future-gfl','queue62p5','future-gfl','queue75']];
+const NAMES={78:'CE UG',79:'RAV A-3',80:'Northport',43:'Edic',44:'Porter',45:'Porter',71:'Binghamton',69:'Binghamton'};
+const cache=new Map(),img=new Image();
+const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+const fmt=t=>t.toFixed(3)+' s';
+const pcs=['left','right'].map((key,j)=>{
+ const el=$(key);el.append($('panel').content.cloneNode(true));
+ const q=s=>el.querySelector('.'+s),model=q('model'),rate=q('dispatch');
+ models.forEach(([v,txt])=>model.add(new Option(txt,v)));
+ model.setAttribute('aria-label',(j?'Right':'Left')+' model');rate.setAttribute('aria-label',(j?'Right':'Left')+' queue dispatch');
+ return {el,model,rate,q,map:q('map'),wave:q('wave'),ink:j?'#ac4818':'#007668'};
+});
+if(offline){$('mode').textContent='Offline · 240 runs';$('home').textContent='NPCC interconnection scenarios';$('home').removeAttribute('href');$('source').href='https://zhangzia.github.io/zhang-lab/npcc-2026/#matlab-cases';$('source').textContent='Online case catalog ↗'}
+let metric='vm',selected=80,time=0,duration=11.1,on=1,off=1.1,marker=1.6,token=0,ready=false,playing=false,prev=0,raf=0,view={x:752,y:478,z:1},autoHeld=false;
+const pointsByModel=new Map();
+const setRate=(p,v)=>{
+ const future=p.model.value.startsWith('future-');
+ p.rate.replaceChildren();p.rate.disabled=!future;
+ if(!future){p.rate.add(new Option('Reference load',''));return}
+ rates.forEach(([val,pct])=>p.rate.add(new Option(pct+'% dispatch',val)));
+ p.rate.value=v||'queue75';
+};
+function setPreset(n){
+ const [ml,rl,mr,rr]=presets[n];
+ pcs.forEach((p,i)=>{p.model.value=i?mr:ml;setRate(p,i?rr:rl)});
+ update();
+}
+function flagPresets(){
+ $all('[data-preset]').forEach((btn,i)=>{
+  const k=presets[i];btn.setAttribute('aria-pressed',String(pcs.every((p,j)=>p.model.value===k[j*2]&&(p.rate.disabled||p.rate.value===k[j*2+1]))))
+ })
+}
+async function unpack(code){
+ const bytes=Uint8Array.from(atob(code),x=>x.charCodeAt(0));
+ const strm=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+ return new Int16Array(await new Response(strm).arrayBuffer());
+}
+function layout(d){
+ if(pointsByModel.has(d.model))return pointsByModel.get(d.model);
+ const groups=new Map(),points=[],lookup=new Map();
+ d.bus.forEach((b,k)=>{const h=d.host[k];if(!groups.has(h))groups.set(h,[]);groups.get(h).push(b)});
+ d.bus.forEach((b,k)=>{
+  const h=d.host[k],loc=NP.xy[h-1],same=groups.get(h).filter(i=>i!==h);
+  const ix=same.indexOf(b),a=-Math.PI/2+Math.max(0,ix)*Math.PI*2/Math.max(3,same.length);
+  let x=loc[0]*1000,y=loc[1]*674;
+  if(b!==h){x+=17*Math.cos(a);y+=17*Math.sin(a)}
+  const kind=d.gfl.includes(b)?'GFL':d.gfm.includes(b)?'GFM':d.sync.includes(b)?'Generator':'Bus';
+  const name=NAMES[b]||d.busNames[k].trim();
+  const pt={b,k,x,y,kind,name,host:h};
+  points.push(pt);lookup.set(b,pt)
+ });
+ const obj={points,lookup,edges:NP.links[d.model].map(([a,b])=>[lookup.get(a),lookup.get(b)]).filter(e=>e[0]&&e[1])};
+ pointsByModel.set(d.model,obj);return obj;
+}
+async function getRun(p){
+ const point=p.model.value+(p.rate.disabled?'':'-'+p.rate.value);
+ const key=point+'_'+$('fault').value+'_'+$('cycles').value+'cy';
+ if(cache.has(key))return cache.get(key);
+ let d;
+ if(offline)d=offline[key];
+ else{
+  const r=await fetch(path+key+'.html');
+  if(!r.ok)throw Error('Run unavailable ('+r.status+')');
+  const html=await r.text(),m=html.match(/<script[^>]*id="trajectory"[^>]*>([\s\S]*?)<\/script>/);
+  if(!m)throw Error('Missing trajectory');
+  d=JSON.parse(m[1]);
+ }
+ if(!d||d.id!==key)throw Error('No matching recording');
+ const [vm,angle]=await Promise.all([unpack(d.vm),unpack(d.angle)]);
+ const nb=d.bus.length,na=nb+d.gfm.length;
+ if(nb*d.t.length!==vm.length||na*d.t.length!==angle.length)throw Error('Incomplete recording');
+ const rec={d,vm,angle,nb,na,...layout(d)};
+ if(cache.size>=10)cache.delete(cache.keys().next().value);
+ cache.set(key,rec);return rec;
+}
+function val(p,idx,k,mode=metric){
+ if(k==null)return NaN;
+ const x=mode==='vm'?p.vm[idx*p.nb+k]:p.angle[idx*p.na+k];
+ return x===-32768?NaN:x/(mode==='vm'?10000:100);
+}
+function frame(p,t){
+ let lo=0,hi=p.d.t.length-1;
+ while(lo<hi){let m=(lo+hi+1)>>1;if(p.d.t[m]<=t+1e-7)lo=m;else hi=m-1}return lo
+}
+function writeValue(v){return !Number.isFinite(v)?'—':metric==='vm'?v.toFixed(3)+' pu':v.toFixed(1)+'°'}
+function selMenu(){
+ const all=new Map([...pcs[0].lookup,...pcs[1].lookup]);
+ if(!all.has(selected))selected=pcs[0].d.faultBus;
+ const menu=$('bus');menu.replaceChildren();
+ for(const [id,pt] of [...all].sort((a,b)=>a[0]-b[0])){
+  const both=pcs.every(p=>p.lookup.has(id));
+  menu.add(new Option(id+' · '+pt.name+(both?'':' (one model)'),String(id)));
+ }
+ menu.value=String(selected)
+}
+function hideHover(){
+ for(const p of pcs){p.q('tip').hidden=true}
+}
+async function update(resetView=false){
+ const job=++token;pause();flagPresets();ready=false;hideHover();
+ $('loading').hidden=false;$('loading').textContent='Loading the two recorded runs…';
+ try{
+  if(!NP)throw Error('Network data unavailable');
+  if(!window.DecompressionStream)throw Error('Open the replay in a current version of Chrome, Edge, Firefox or Safari.');
+  const loaded=await Promise.all(pcs.map(getRun));
+  if(job!==token)return;
+  pcs.forEach((p,i)=>{
+   Object.assign(p,loaded[i]);
+   const d=p.d;
+   p.q('summary').textContent=d.bus.length+' buses   ·   '+(+d.ibrSharePct).toFixed(2)+'% IBR generation   ·   '+(d.loadGrowthPct>0?'Load +'+(+d.loadGrowthPct).toFixed(2)+'%':'Reference demand');
+  });
+  on=pcs[0].d.on;off=pcs[0].d.off;marker=off+.5;
+  duration=Math.max(...pcs.map(p=>p.d.endTime));
+  duration=Math.round(duration*1e6)/1e6;
+  $('scrub').max=duration;$('total').textContent=duration.toFixed(3).replace(/0+$/,'')+' s';
+  $('clear').textContent='Clearing at '+off.toFixed(1)+' s';
+  time=0;autoHeld=false;ready=true;
+  selMenu();if(resetView)focusFault();
+  $('loading').hidden=true;updateLegend();draw();
+ }catch(err){
+  if(job!==token)return;
+  $('loading').textContent='Unable to load this comparison. '+err.message;
+  let b=document.createElement('button');b.textContent='Try again';b.onclick=()=>update(true);$('loading').append(b);
+ }
+}
+const toXY=b=>[NP.xy[b-1][0]*1000,NP.xy[b-1][1]*674];
+function focusFault(){
+ const [a,b]=flt[$('fault').value];const [x,y]=toXY(a),[x1,y1]=toXY(b);
+ const near=Math.hypot(x1-x,y1-y)<40;
+ view={x:(x+x1)/2-3,y:(y+y1)/2-3,z:near?8.4:4.5};if(ready)draw();
+}
+function updateLegend(){
+ $('legend').innerHTML=metric==='vm'?'<div class="scale"><i></i><div class="labels"><b>0</b><b>0.55</b><b>1.1 pu</b></div></div>':'<div class="scale"><i class="ang"></i><div class="labels"><b>−90°</b><b>0°</b><b>+90°</b></div></div>';
+}
+const inks=[[[0,166,33,50],[.55,235,103,48],[.86,239,188,81],[.98,23,137,116],[1.10,51,101,176]],[[-90,74,80,165],[-20,65,175,198],[0,173,187,182],[20,221,156,57],[90,157,41,62]]];
+function paint(v){
+ if(!isFinite(v))return '#c1cac8';
+ const arr=inks[metric==='vm'?0:1];let i=1;
+ while(i<arr.length-1&&arr[i][0]<v)i++;
+ const a=arr[i-1],b=arr[i],f=clamp((v-a[0])/(b[0]-a[0]),0,1);
+ return 'rgb('+[1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*f)).join(',')+')';
+}
+function surface(el){
+ const r=el.getBoundingClientRect(),w=r.width,h=r.height,dpr=Math.min(3,devicePixelRatio||1);
+ if(!w||!h)return null;
+ if(el.width!==Math.round(w*dpr))el.width=Math.round(w*dpr);
+ if(el.height!==Math.round(h*dpr))el.height=Math.round(h*dpr);
+ const c=el.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ return {c,w,h}
+}
+function pin(c,label,x,y,w,h,tone){
+ c.font='600 12px Segoe UI, Arial';const width=c.measureText(label).width+14;
+ x=clamp(x,3,w-width-3);y=clamp(y,3,h-26);
+ c.fillStyle=tone;c.beginPath();c.roundRect(x,y,width,22,4);c.fill();c.textAlign='left';c.fillStyle='#fff';c.fillText(label,x+7,y+15);
+ return {x,y,w:width}
+}
+function drawMap(p,idx){
+ const canvas=surface(p.map);if(!canvas)return;
+ const {c,w,h}=canvas,s=Math.min(w/1000,h/674)*view.z;
+ const X=x=>w/2+(x-view.x)*s,Y=y=>h/2+(y-view.y)*s;
+ p.scale=s;
+ c.fillStyle='#eaf0ed';c.fillRect(0,0,w,h);
+ if(img.naturalWidth){c.globalAlpha=view.z>3?.135:.57;c.drawImage(img,X(0),Y(0),1000*s,674*s);c.globalAlpha=1}
+ const pos=(a)=>[X(a.x),Y(a.y)];
+ const f=p.lookup.get(p.d.faultBus),e=p.lookup.get(p.d.toward),selectedNode=p.lookup.get(selected);
+ const faulting=time>=on&&time<off&&time<=p.d.endTime+1e-7;
+ c.strokeStyle='#304f58af';c.lineWidth=clamp(s*.65,.8,1.7);c.beginPath();
+ for(const [u,v] of p.edges){c.moveTo(...pos(u));c.lineTo(...pos(v))}c.stroke();
+ c.lineWidth=2.2;c.strokeStyle='#cc5318';c.setLineDash([5,3]);c.beginPath();c.moveTo(...pos(f));c.lineTo(...pos(e));c.stroke();c.setLineDash([]);
+ p.visible=[];
+ for(const pt of p.points){
+  const [x,y]=pos(pt);
+  if(x< -10||y< -10||x>w+10||y>h+10)continue;
+  const v=val(p,idx,pt.k);let r=clamp(s*1.65,1.7,6.8);
+  if(pt.kind!=='Bus')r+=r*.45;
+  if(pt.b===selected)r=Math.max(r,6);
+  const col=paint(v);
+  c.fillStyle=col;
+  if((metric==='vm'&&v<.85)||(metric==='angle'&&Math.abs(v)>20)){
+   c.globalAlpha=.21;c.beginPath();c.arc(x,y,r*2.45,0,2*Math.PI);c.fill();c.globalAlpha=1;
+  }
+  c.beginPath();
+  if(pt.kind==='Generator')c.arc(x,y,r,0,Math.PI*2);
+  else if(pt.kind==='GFM'){c.moveTo(x,y-r*1.2);c.lineTo(x+r*1.2,y);c.lineTo(x,y+r*1.2);c.lineTo(x-r*1.2,y);c.closePath()}
+  else if(pt.kind==='GFL')c.rect(x-r,y-r,2*r,2*r);
+  else c.rect(x-r*.59,y-r,1.18*r,2*r);
+  c.fill();c.strokeStyle='#173a42';c.lineWidth=1;c.stroke();
+  if(r>6&&pt.kind==='Generator'){
+   c.strokeStyle='white';c.lineWidth=1.2;c.beginPath();c.moveTo(x-.68*r,y);c.bezierCurveTo(x-.27*r,y-r,x+.22*r,y+r,x+.68*r,y);c.stroke()
+  }
+  if(r>6&&pt.kind==='GFL'){c.beginPath();c.moveTo(x-r*.62,y+r*.62);c.lineTo(x+r*.62,y-r*.62);c.strokeStyle='white';c.lineWidth=1.4;c.stroke()}
+  p.visible.push({x,y,r,pt,v});
+ }
+ const [fx,fy]=pos(f);
+ if(s>1.9){
+  const taken=p.visible.map(t=>[t.x-t.r-3,t.y-t.r-3,t.x+t.r+3,t.y+t.r+3]);
+  taken.push([0,h-35,220,h],[fx-93,fy+11,fx+7,fy+40]);
+  if(selectedNode)taken.push([X(selectedNode.x)+10,Y(selectedNode.y)-32,X(selectedNode.x)+150,Y(selectedNode.y)-6]);
+  c.font='600 12px Segoe UI, Arial';c.textAlign='center';c.lineJoin='round';
+  for(const t of p.visible){
+   if(t.pt.b===f.b||t.pt.b===selected||t.pt.kind==='Bus')continue;
+   const label=t.pt.b===1080?'1080 · '+t.pt.kind:String(t.pt.b);
+   const m=c.measureText(label).width/2+3;
+   for(const [dx,dy] of [[0,-t.r-9],[0,t.r+10],[-t.r-m-3,0],[t.r+m+3,0]]){
+    const x=t.x+dx,y=t.y+dy;
+    if(x<m||x>w-m||y<10||y>h-10||taken.some(([l,a,r,z])=>x+m>l&&x-m<r&&y+8>a&&y-8<z))continue;
+    c.lineWidth=3;c.strokeStyle='#f9fbfa';c.strokeText(label,x,y+4);c.fillStyle='#2c494e';c.fillText(label,x,y+4);
+    taken.push([x-m,y-8,x+m,y+8]);break
+   }
+  }
+ }
+ const ring=(x,y,r,col,lw)=>{c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.lineWidth=lw;c.strokeStyle=col;c.stroke()};
+ if(faulting){ring(fx,fy,21+(time-on)*55,'#ce3a0fa8',4)}
+ if(fx>=0&&fy>=0&&fx<=w&&fy<=h){
+  ring(fx,fy,13,'white',4);ring(fx,fy,13,'#bc4b12',2.2);
+  if(!selectedNode||f.b!==selectedNode.b||faulting)pin(c,(faulting?'Fault on':'Fault')+' · '+f.b,fx-89,fy+14,w,h,'#a13f13')
+ }
+ if(selectedNode){
+  const [x,y]=pos(selectedNode);
+  if(x>=0&&x<=w&&y>=0&&y<=h){
+   ring(x,y,13,'#fff',5);ring(x,y,13,'#143b4d',2.6);
+   if(f.b!==selected||!faulting)pin(c,selected+' · '+selectedNode.name,x+13,y-30,w,h,'#133e49');
+  }
+ }
+ p.q('hint').textContent=view.z>2?'● Generator   ■ GFL   ◆ GFM   ▪ Bus':'Select a bus or zoom into the fault area';
+}
+function drawWave(p,idx,extent){
+ const canvas=surface(p.wave);if(!canvas)return;
+ const {c,w,h}=canvas,pt=p.lookup.get(selected),d=p.d;
+ const k=pt?.k;
+ const compact=h<114;
+ const ymax=metric==='vm'?extent:180,ymin=metric==='vm'?0:-180;
+ const l=metric==='vm'?34:42,r=w-16,top=9,bot=h-20;
+ const X=t=>l+t/extentSec*(r-l),Y=v=>top+(ymax-v)*(bot-top)/(ymax-ymin);
+ p.axis={l,r,max:extentSec};
+ const sz=w<450||h<90?10:12;
+ c.font=sz+'px Segoe UI,Arial';c.textAlign='right';
+ const ticks=metric==='angle'?(compact?[-180,0,180]:[-180,-90,0,90,180]):(extent===1.2?(compact?[0,.6,1.2]:[0,.3,.6,.9,1.2]):[0,extent/2,extent]);
+ for(const n of ticks){const y=Y(n);c.fillStyle='#3e5659';c.fillText(metric==='angle'?n+'°':n.toFixed(1),l-6,y+3);c.strokeStyle='#dbe5e3';c.lineWidth=.9;c.beginPath();c.moveTo(l,y);c.lineTo(r,y);c.stroke()}
+ c.textAlign='center';c.fillStyle='#455c60';
+ for(let i=0;i<=4;i++){const u=i*extentSec/4;c.fillText(u.toFixed(1)+' s',Math.min(w-18,X(u)),h-4)}
+ c.save();c.beginPath();c.rect(l,top-2,r-l,bot-top+3);c.clip();
+ c.fillStyle='#f1ab472e';c.fillRect(X(on),top,X(off)-X(on),bot-top);
+ c.strokeStyle='#ca7c2d';c.lineWidth=1;c.setLineDash([3,3]);
+ for(const t of [on,off]){c.beginPath();c.moveTo(X(t),top);c.lineTo(X(t),bot);c.stroke()}
+ if(metric==='vm'){c.strokeStyle='#527e8588';c.beginPath();c.moveTo(l,Y(1));c.lineTo(r,Y(1));c.stroke()}
+ c.setLineDash([]);
+ if(pt){
+  c.strokeStyle=p.ink;c.lineWidth=2.5;c.lineJoin='round';c.beginPath();let last=NaN;
+  for(let i=0;i<=idx;i++){
+   const t=d.t[i],v=val(p,i,k),ev=Math.abs(t-on)<1e-6||Math.abs(t-off)<1e-6;
+   if(isFinite(v)){
+    if(!isFinite(last)||ev&&metric==='angle')c.moveTo(X(t),Y(v));
+    else{if(ev)c.lineTo(X(t),Y(last));c.lineTo(X(t),Y(v))}
+   }
+   last=v;
+  }
+  c.stroke();
+ }
+ const t=Math.min(d.endTime,time);
+ c.lineWidth=1.15;c.strokeStyle='#263c4b';c.beginPath();c.moveTo(X(t),top);c.lineTo(X(t),bot);c.stroke();c.restore();
+ const v=val(p,idx,k);
+ if(Number.isFinite(v)){
+  c.fillStyle=p.ink;c.beginPath();c.arc(X(d.t[idx]),Y(v),4.2,0,2*Math.PI);c.fill();c.strokeStyle='#fff';c.lineWidth=1.3;c.stroke();
+ }
+ const hd=p.q('datahead').querySelector('h2');
+ hd.textContent=pt?pt.name+' · Bus '+pt.b+'  /  '+(metric==='vm'?'Voltage':'Voltage angle Δ'):'Bus '+selected+' is absent from this model';
+ p.q('number').textContent=writeValue(v);
+ if(!pt){c.fillStyle='#334d54';c.fillText('Select a common bus to compare both runs.',(l+r)/2,(top+bot)/2)}
+ p.q('verdict').className='verdict';
+ let result='';const done=time>=d.endTime-1e-6;
+ if(done){
+  const ok=d.status==='Completed',bad=d.status==='Angle limit';
+  p.q('verdict').classList.add(ok?'good':bad?'bad':'warn');
+  result=ok?'Stable · 10 s after clearing within the angle limit':bad?'Unstable · '+(d.reason?.includes('Rotor')?'Rotor spread':'Angle excursion')+' reached 180° at '+fmt(d.endTime):'Indeterminate · Numerical stop at '+fmt(d.endTime);
+ }else if(!pt)result='This model has no recording for the selected bus.';
+ else if(!isFinite(v))result='Angle unavailable during low voltage.';
+ else if(time<on)result='Pre-fault value   ·   '+writeValue(val(p,0,k));
+ else if(time<off)result='Three-phase fault at bus '+d.faultBus;
+ else result=fmt(Math.max(0,time-off))+' after clearing   ·   Line remains in service';
+ p.q('verdict').textContent=result;
+}
+let extentSec=2;
+function draw(){
+ if(!ready)return;
+ extentSec=time<=2.00001?2:time<=4.00001?4:time<=6.000001?6:12;
+ $('time').textContent=fmt(time);$('scrub').value=time;
+ const atEnd=time>=duration-1e-6;
+ $('phase').textContent=atEnd?'Recorded outcomes':time<on?'Before fault':time<off?'Fault on':Math.abs(time-marker)<.0001?'0.5 s after clearing':'After clearing';
+ $('play').textContent=playing?'Ⅱ Pause':atEnd?'▶ Replay':time>0?'▶ Resume':'▶ Play';
+ let extent=1.2;
+ for(const p of pcs){
+  const k=p.lookup.get(selected)?.k;if(k==null)continue;
+  for(let i=0;i<p.d.t.length;i++){const v=val(p,i,k,'vm');if(isFinite(v)&&v>extent)extent=Math.ceil(v*10)/10}
+ }
+ for(const p of pcs){const i=frame(p,time);drawMap(p,i);drawWave(p,i,extent)}
+}
+function pause(){playing=false;cancelAnimationFrame(raf);if(ready)draw()}
+function go(t){if(!ready)return;pause();hideHover();time=clamp(t,0,duration);autoHeld=time>=marker-1e-7;draw()}
+function animate(now){
+ if(!playing||!ready)return;
+ const sp=$('speed').value;
+ const speed=sp==='auto'?(time<on-.14?.65:time<off+.95?.12:time<3?.55:2):Number(sp);
+ let next=Math.min(duration,time+speed*clamp((now-prev)/1000,0,.08));prev=now;
+ if($('hold').checked&&!autoHeld&&time<marker&&next>=marker&&marker<duration){
+  next=marker;autoHeld=true;playing=false;
+ }
+ time=next;if(time>=duration)playing=false;draw();
+ if(playing)raf=requestAnimationFrame(animate)
+}
+function toggle(){
+ if(!ready)return;
+ if(playing){pause();return}
+ hideHover();
+ if(time>=duration-1e-6){time=0;autoHeld=false}
+ playing=true;prev=performance.now();raf=requestAnimationFrame(animate)
+}
+function choose(b,pan){
+ if(!ready)return;selected=b;$('bus').value=String(b);
+ if(pan){
+  const p=pcs.find(q=>q.lookup.has(b)),pt=p.lookup.get(b);
+  const rect=p.map.getBoundingClientRect();
+  if(Math.abs(pt.x-view.x)*p.scale>rect.width*.41||Math.abs(pt.y-view.y)*p.scale>rect.height*.38){view.x=pt.x;view.y=pt.y}
+ }
+ hideHover();draw()
+}
+const zoom=f=>{view.z=clamp(view.z*f,1,22);if(view.z===1)view={x:500,y:337,z:1};draw()};
+for(const p of pcs){
+ p.model.onchange=()=>{setRate(p,p.rate.value);update()};
+ p.rate.onchange=()=>update();
+ let drag=null;
+ const find=e=>{
+  const rect=p.map.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  let best=null,dist=Infinity;
+  for(const t of p.visible){let d=Math.hypot(t.x-x,t.y-y);if(d<=Math.max(9,t.r+5)&&d<dist){best=t;dist=d}}
+  return best
+ };
+ p.map.onpointerdown=e=>{if(!ready)return;drag={x:e.clientX,y:e.clientY,ox:view.x,oy:view.y,moved:false};p.map.setPointerCapture(e.pointerId)};
+ p.map.onpointermove=e=>{
+  if(!ready)return;
+  if(drag){hideHover();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+   if(drag.moved){
+    view.x=clamp(drag.ox-dx/p.scale,0,1000);view.y=clamp(drag.oy-dy/p.scale,0,674);draw();
+   }return
+  }
+  const hit=find(e),tip=p.q('tip');tip.hidden=!hit;
+  if(hit){tip.textContent=hit.pt.b+' · '+hit.pt.name+' · '+hit.pt.kind;tip.style.left=clamp(hit.x+12,3,p.map.clientWidth-tip.offsetWidth-6)+'px';tip.style.top=(hit.y>40?hit.y-35:hit.y+18)+'px'}
+ };
+ p.map.onpointerleave=hideHover;
+ p.map.onpointerup=e=>{
+  if(ready&&drag&&!drag.moved){const hit=find(e);if(hit)choose(hit.pt.b,false)}drag=null;
+ };
+ p.map.onpointercancel=()=>{drag=null};
+ const seek=e=>{if(ready)go((e.clientX-p.wave.getBoundingClientRect().left-p.axis.l)/(p.axis.r-p.axis.l)*p.axis.max)};
+ p.wave.onpointerdown=e=>{p.wave.setPointerCapture(e.pointerId);seek(e)};
+ p.wave.onpointermove=e=>{if(p.wave.hasPointerCapture(e.pointerId))seek(e)};
+}
+$('play').onclick=toggle;$('reset').onclick=()=>go(0);$('onset').onclick=()=>go(on);$('clear').onclick=()=>go(off);$('after').onclick=()=>go(marker);$('finish').onclick=()=>go(duration);
+$('scrub').oninput=e=>go(Number(e.target.value));
+$('plus').onclick=()=>zoom(1.45);$('minus').onclick=()=>zoom(1/1.45);$('fit').onclick=()=>{view={x:500,y:337,z:1};draw()};$('near').onclick=focusFault;
+$('bus').onchange=e=>choose(+e.target.value,true);
+$('signal').onchange=e=>{metric=e.target.value;updateLegend();draw()};
+$('fault').onchange=()=>{const key=$('fault').value;selected=key==='CE78'?80:flt[key][0];update(true)};
+$('cycles').onchange=()=>update();
+$all('[data-preset]').forEach(btn=>btn.onclick=()=>setPreset(+btn.dataset.preset));
+$('about').onclick=()=>{pause();$('notes').showModal()};
+$('full').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{$('full').textContent='Use F11'}};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'⛶ Full screen';draw()};
+document.addEventListener('keydown',e=>{
+ if($('notes').open||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+ if(e.code==='KeyR')go(0);if(e.code==='KeyF')$('full').click()
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+new ResizeObserver(()=>draw()).observe($('viewer'));
+window.addEventListener('resize',draw);
+img.onload=draw;
+if(NP){img.src=offline?'data:image/jpeg;base64,'+NP.map:'assets/basemap.jpg';focusFault()}
+setPreset(0);
+})();</script>
+</body></html>

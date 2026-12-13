@@ -99,11 +99,14 @@ body.presenting { height: 100vh; height: 100dvh; overflow: hidden; }
 
 .stability.indeterminate { color: #62491e; background: #f3ead4; }
 
+.back-to-research.compare-link { background: #155e56; color: white; border-color: #155e56; }
+.back-to-research.compare-link:hover, .back-to-research.compare-link:focus-visible { background: #0d463f; }
 </style></head><body><main>
 <header>
   <div><h1>NPCC Interconnection Scenarios</h1><p>Northeast Power Coordinating Council (NPCC) benchmark</p><p>Compare the 2013 benchmark revision, the 2026 update, and illustrative 2030 interconnection scenarios.</p></div>
   <div class="header-actions">
     <a class="back-to-research" href="../research-modeling.html#npcc-2026"><span aria-hidden="true">←</span> Back to Lab Research</a>
+    <a class="back-to-research compare-link" href="compare.html">Compare two replays →</a>
     <button id="present" type="button" aria-pressed="false" title="Toggle single-screen presentation">⛶ Presentation mode</button></div>
 </header>
 <div class="switches"><div class="bar" id="tabs" role="group" aria-label="Model selection"></div>
@@ -129,7 +132,7 @@ body.presenting { height: 100vh; height: 100dvh; overflow: hidden; }
 <p>Area totals follow the electrical area of each modeled generator bus. New York combines the two NYISO areas in this benchmark. MISO and PJM represent boundary equivalents. The figures describe the fleet in this reduction.</p>
 </details></section>
 <section id="matlab-cases" class="section">
-<div class="section-head"><h2>MATLAB time-domain cases</h2><div class="controls filters">
+<div class="section-head"><h2>MATLAB time-domain cases</h2><a class="back-to-research compare-link" href="compare.html">Compare bus voltages →</a><div class="controls filters">
 <label>Fleet <select id="replay-fleet"><option value="">All models</option></select></label>
 <label>Fault <select id="replay-fault"><option value="">All locations</option></select></label>
 <label>Queue schedule <select id="replay-dispatch"><option value="">All settings</option></select></label>
