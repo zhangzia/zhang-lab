@@ -19,7 +19,12 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,.c
 button:disabled,select:disabled{cursor:default}
 .headtools,.event,.shared,#total,#speed,.buspick,#phase{font-size:var(--small)}
 .headtools button{background:transparent;border-color:transparent}.headtools button:hover{background:white}
-.presets{gap:0;border-radius:7px;background:#dfeae6;padding:2px}.presets button{background:transparent;border:0;padding:4px clamp(8px,1.1vw,21px)}
+.casepick{display:flex;align-items:center;gap:8px;white-space:nowrap}
+#caseLabel{font-size:var(--small);font-weight:650}
+.presets{gap:2px;border-radius:7px;background:#dfeae6;padding:2px}
+.presets button{background:transparent;border:0;padding:4px clamp(8px,.8vw,16px);white-space:nowrap}
+.presets button[aria-pressed=false]:hover{background:#f9fffd}
+.presets button[aria-pressed=true]:hover{background:#064f48}
 button.primary,.presets button[aria-pressed=true],button.primary:hover:not(:disabled){background:var(--green);color:white;border-color:var(--green)}
 label{gap:6px;font-weight:550}.event{gap:15px}.config select{font-size:1rem}
 #bus{max-width:clamp(142px,14vw,280px)}
@@ -89,7 +94,7 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  #equipment{gap:8px}#equipment span{gap:1px}
 }
 @media(max-width:1110px){
- .presets button{padding-inline:6px}.event{gap:7px}
+ .presets button{padding-inline:5px}.casepick{gap:5px}.event{gap:7px}
  .event select,.buspick select,.presets button{font-size:12px}#bus{max-width:122px}
  .shared{font-size:12px;padding-inline:0}#legend{max-width:194px}
  .scales{gap:3px}.scales select{font-size:11px;padding-inline:1px}
@@ -100,7 +105,7 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  .config,.shared{flex-wrap:wrap;gap:5px}.title .back{display:none}
  #equipment{font-size:11px}.shared #legend{min-width:124px}.scales{min-width:302px}.mapctrl{margin-left:auto}
  .headtools{gap:4px}.headtools button{padding:4px 6px}
- .presets{order:0}.event{order:2}.buspick{order:1}#bus{max-width:170px}
+ .casepick{order:0}.event{order:2}.buspick{order:1}#bus{max-width:170px}
  .playrow{gap:5px}.verdict{max-width:80%}
 }
 @media(max-width:740px){
@@ -111,7 +116,8 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  .panel{min-height:362px;height:calc(67vw + 167px);max-height:605px}
  .plot{height:clamp(103px,25vw,136px);padding:3px 9px 4px}
  .datahead h2{font-size:13px}.number{font-size:16px}
- .presets,.event,.buspick{width:100%;justify-content:space-between}
+ .casepick,.event,.buspick{width:100%;justify-content:space-between}
+ .casepick .presets{flex:1} .casepick .presets button{flex:1 1 auto}
  .presets button{padding:4px;flex:1;font-size:12px}.event,.buspick{font-size:11px;gap:3px}
  .event{order:1}.buspick{order:2}.config select{font-size:12px;padding:3px}
  #bus{max-width:42vw}#signal{max-width:43vw}.mapctrl button{font-size:11px}
@@ -123,6 +129,7 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  .scales select{font-size:11px;padding-inline:1px}#play{gap:4px}#loop{width:13px;height:13px}.repeat{gap:3px}.mapctrl{margin:auto;gap:7px}
  .verdict{font-size:11px;bottom:3px;right:4px;max-width:86%}.summary,.share{font-size:11px}
 }
+@media(max-width:375px){.casepick{flex-direction:column;align-items:stretch;gap:3px}#caseLabel{font-size:12px}}
 @media(max-width:370px){.repeat{font-size:11px}#play{min-width:64px;padding:3px;font-size:12px}#reset{padding:0 2px}.config select{max-width:113px}.playrow{gap:3px}.playrow #speed{max-width:67px}.choice,.dispatch{font-size:13px}.datahead h2{font-size:12px}}
 @supports (height:1cqh){
  @media(min-width:741px){
@@ -135,7 +142,8 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
 }
 @media(min-width:741px) and (max-width:985px){
  .config{display:grid;grid-template-columns:auto 1fr 1fr}
- .config .presets{grid-column:1;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;gap:1px}
+ .config .casepick{grid-column:1;grid-row:1/3;display:flex;align-items:center;gap:8px}
+ .casepick .presets{display:grid;grid-template-columns:1fr 1fr;gap:1px}
  .presets button:first-child{grid-column:1/3}
  .config .event,.config .buspick{grid-column:2/4;justify-content:flex-end;gap:12px}
  .config .event{grid-row:1}.config .buspick{grid-row:2}
@@ -157,7 +165,14 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
   <div class="headtools"><span id="mode" hidden></span><button id="about" title="Read assumptions and definitions">Study notes</button><button id="full" title="Toggle full screen (F)">⛶ Full screen</button></div>
 </header>
 <div class="config">
- <div class="presets" role="group" aria-label="Preset comparisons"><button data-preset="0" aria-pressed="false">2026 vs. 2030</button><button data-preset="1" aria-pressed="true">GFL vs. GFM</button><button data-preset="2" aria-pressed="false">Change dispatch</button></div>
+ <div class="casepick">
+  <span id="caseLabel">Select case</span>
+  <div class="presets" role="group" aria-labelledby="caseLabel">
+   <button data-preset="0" aria-pressed="true" title="NPCC 2026 and NPCC 2030 with grid-following inverters at 75% dispatch">2026 vs. 2030</button>
+   <button data-preset="1" aria-pressed="false" title="Compare grid-forming and grid-following inverters at 75% dispatch">GFM vs. GFL</button>
+   <button data-preset="2" aria-pressed="false" title="Compare 62.5% and 75% queue dispatch in the 2030 GFL model">Redispatch</button>
+  </div>
+ </div>
  <div class="event"><label>Fault <select id="fault" aria-label="Faulted bus and line">
  <option value="CE78">78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71" selected>71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
  </select></label><label>Duration <select id="cycles"><option value="6">100 ms</option><option value="12" selected>200 ms</option><option value="18">300 ms</option></select></label></div>
@@ -219,10 +234,14 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  <h3>Playback</h3>
  <p>Playback runs at a constant 0.5×, 1× or 2×. Loop restarts both runs together when the longer recording ends. Enabling the pause below turns off looping.</p>
  <label class="autopause"><input type="checkbox" id="hold"> Pause 0.5 s after clearing</label>
- <h3>Binghamton comparison</h3>
- <p>A three-phase fault at Binghamton (bus 71, toward bus 45) starts at 1.000 s and clears at 1.200 s. The line stays in service. Watch the voltage angle change at IBR terminal 1072, connected to bus 72. Both NPCC 2030 cases use 75% queue dispatch. The left case uses GFM-based IBRs for the new resources and the right case uses GFL-based IBRs.</p>
- <p><a href="#binghamton" id="goBing">Binghamton angle comparison</a> · <a href="#northport" id="goNorth">Northport voltage comparison</a></p>
- <p>In the Northport comparison, the fault at CE UG (bus 78, toward bus 80) lasts 100 ms. Compare the NPCC 2026 and NPCC 2030 GFL cases at Northport (bus 80) at 1.600 s, half a second after clearing.</p>
+ <h3>Binghamton fault</h3>
+ <p>The three-phase fault at bus 71 toward bus 45 starts at 1.000 s and clears at 1.200 s. The line stays in service. All three comparisons stay stable with these fault settings. Watch how long the voltage angle takes to settle.</p>
+ <p><strong>2026 vs. 2030</strong> compares bus 71 in NPCC 2026 and NPCC 2030 with GFL-based IBRs at 75% queue dispatch.</p>
+ <p><strong>GFM vs. GFL</strong> compares the 2030 models at 75% dispatch. At terminal 1072, the angle settles within 1° of its pre-fault value 2.8&nbsp;s after clearing with GFM and 7.9&nbsp;s after clearing with GFL. The two models also use different current limits.</p>
+ <p><strong>Redispatch</strong> compares 62.5% and 75% queue dispatch in the 2030 GFL model. Demand rises with dispatch. Both runs settle within 1° at terminal 1072 in 7.9&nbsp;s.</p>
+ <h3>Northport comparison</h3>
+ <p>For a different outcome, use the 100&nbsp;ms fault at CE UG (bus 78 toward bus 80). At 62.5% dispatch the 2030 GFL run stays stable. At 75% the rotor angle spread reaches the 180° limit at 1.677&nbsp;s. The Northport plots show voltage at bus 80.</p>
+ <p><a href="#binghamton" id="goBing">Binghamton comparison</a> · <a href="#northport" id="goNorth">Northport comparison</a> · <a href="#northport-redispatch" id="goDispatch">Northport redispatch</a></p>
  <h3>Models and dispatch</h3>
  <p>The NPCC 2026 update is the reference. NPCC 2030 represents hypothetical interconnections. The queue schedule sets the output of 41 new equivalents. Demand rises with that schedule. The IBR percentage includes storage and measures the share of real power generated by inverter-based resources.</p>
  <p>At equal dispatch the future cases start from matching power flows. The new inverter-based resources (IBRs) use grid-following (GFL) or grid-forming (GFM) controls. The GFL-based IBRs have a 1.2 pu current limit and the GFM-based IBRs have a 2.0 pu limit. Existing GFL-based IBRs keep their controls. The comparison therefore includes both control and current-limit effects.</p>
@@ -770,14 +789,16 @@ window.addEventListener('resize',draw);
 img.onload=draw;
 if(NP)img.src=offline?'data:image/jpeg;base64,'+NP.map:'assets/basemap.jpg';
 function demo(){
- const north=location.hash.toLowerCase()==='#northport';
+ const hash=location.hash.toLowerCase();
+ const north=hash==='#northport'||hash==='#northport-redispatch';
+ const preset=({'#binghamton-controls':1,'#binghamton-redispatch':2,'#northport-redispatch':2})[hash]??0;
  $('fault').value=north?'CE78':'BI71';$('cycles').value=north?'6':'12';
- metric=$('signal').value=north?'vm':'angle';selected=north?80:1072;
+ metric=$('signal').value=north?'vm':'angle';selected=north?80:preset===0?71:1072;
  mapLimit=20;$('angleScale').value='20';$('yRange').value='20';
  view={x:500,y:337,z:1};
- setPreset(north?0:1);
+ setPreset(preset);
 }
-for(const link of [$('goNorth'),$('goBing')])link.onclick=e=>{
+for(const link of [$('goNorth'),$('goBing'),$('goDispatch')])link.onclick=e=>{
  e.preventDefault();$('notes').close();
  if(location.hash===link.hash)demo();else location.hash=link.hash;
 };
