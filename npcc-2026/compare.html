@@ -101,7 +101,7 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  #viewer{gap:8px}.mapctrl{gap:4px}.mapctrl button{padding-inline:5px}
  #equipment{gap:5px}.corner{top:6px;padding:3px 5px}.modelbox{left:6px}.ratebox{right:6px}
 }
-@media(max-width:985px){
+@media(max-width:1050px){
  .config,.shared{flex-wrap:wrap;gap:5px}.title .back{display:none}
  #equipment{font-size:11px}.shared #legend{min-width:124px}.scales{min-width:302px}.mapctrl{margin-left:auto}
  .headtools{gap:4px}.headtools button{padding:4px 6px}
@@ -129,7 +129,8 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  .scales select{font-size:11px;padding-inline:1px}#play{gap:4px}#loop{width:13px;height:13px}.repeat{gap:3px}.mapctrl{margin:auto;gap:7px}
  .verdict{font-size:11px;bottom:3px;right:4px;max-width:86%}.summary,.share{font-size:11px}
 }
-@media(max-width:375px){.casepick{flex-direction:column;align-items:stretch;gap:3px}#caseLabel{font-size:12px}}
+@media(max-width:435px){.casepick{flex-direction:column;align-items:stretch;gap:3px}#caseLabel{font-size:12px}}
+@media(max-width:345px){.casepick .presets button{font-size:11px;padding-inline:2px}}
 @media(max-width:370px){.repeat{font-size:11px}#play{min-width:64px;padding:3px;font-size:12px}#reset{padding:0 2px}.config select{max-width:113px}.playrow{gap:3px}.playrow #speed{max-width:67px}.choice,.dispatch{font-size:13px}.datahead h2{font-size:12px}}
 @supports (height:1cqh){
  @media(min-width:741px){
@@ -140,10 +141,10 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
   }
  }
 }
-@media(min-width:741px) and (max-width:985px){
+@media(min-width:741px) and (max-width:1050px){
  .config{display:grid;grid-template-columns:auto 1fr 1fr}
  .config .casepick{grid-column:1;grid-row:1/3;display:flex;align-items:center;gap:8px}
- .casepick .presets{display:grid;grid-template-columns:1fr 1fr;gap:1px}
+ .casepick .presets{display:grid;grid-template-columns:auto auto;gap:1px}
  .presets button:first-child{grid-column:1/3}
  .config .event,.config .buspick{grid-column:2/4;justify-content:flex-end;gap:12px}
  .config .event{grid-row:1}.config .buspick{grid-row:2}
@@ -168,17 +169,17 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  <div class="casepick">
   <span id="caseLabel">Select case</span>
   <div class="presets" role="group" aria-labelledby="caseLabel">
-   <button data-preset="0" aria-pressed="true" title="NPCC 2026 and NPCC 2030 with grid-following inverters at 75% dispatch">2026 vs. 2030</button>
-   <button data-preset="1" aria-pressed="false" title="Compare grid-forming and grid-following inverters at 75% dispatch">GFM vs. GFL</button>
-   <button data-preset="2" aria-pressed="false" title="Compare 62.5% and 75% queue dispatch in the 2030 GFL model">Redispatch</button>
+   <button data-preset="0" aria-pressed="true" title="Compare NPCC 2026 with NPCC 2030 using GFL inverters at 75% dispatch">2026 vs. 2030</button>
+   <button data-preset="1" aria-pressed="false" title="Keep 2030 GFL on the left at 75% dispatch. Reduce dispatch to 62.5% on the right.">2030 vs. Redispatch</button>
+   <button data-preset="2" aria-pressed="false" title="Compare 2030 GFL on the left with 2030 GFM on the right, both at 75% dispatch">2030 vs. GFM</button>
   </div>
  </div>
  <div class="event"><label>Fault <select id="fault" aria-label="Faulted bus and line">
- <option value="CE78">78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71" selected>71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
- </select></label><label>Duration <select id="cycles"><option value="6">100 ms</option><option value="12" selected>200 ms</option><option value="18">300 ms</option></select></label></div>
+ <option value="CE78" selected>78 → 80 · CE UG</option><option value="NP80">80 → 78 · Northport</option><option value="BI71">71 → 45 · Binghamton</option><option value="ED43">43 → 44 · Edic</option><option value="BI69">69 → 71 · Binghamton</option>
+ </select></label><label>Duration <select id="cycles"><option value="6" selected>100 ms</option><option value="12">200 ms</option><option value="18">300 ms</option></select></label></div>
   <div class="buspick">
    <label>Bus <select id="bus" aria-label="Bus to compare"></select></label>
-   <select id="signal" aria-label="Signal"><option value="vm">Voltage magnitude</option><option value="angle" selected>Voltage angle change</option></select>
+   <select id="signal" aria-label="Signal"><option value="vm" selected>Voltage magnitude</option><option value="angle">Voltage angle change</option></select>
   </div>
 </div>
 <div class="transport">
@@ -186,8 +187,8 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
   <button id="play" class="primary" title="Play or pause both runs (Space)"><span class="playIcon" aria-hidden="true"></span><span id="playTitle">Play</span></button>
   <button id="reset" aria-label="Return to start" title="Restart at zero (R)">↺</button>
   <output id="time">0.000 s</output><span id="phase">Before fault</span>
-  <input type="range" min="0" max="11.2" step="0.001" value="0" id="scrub" aria-label="Simulation time">
-  <span id="total">11.2 s</span>
+  <input type="range" min="0" max="11.1" step="0.001" value="0" id="scrub" aria-label="Simulation time">
+  <span id="total">11.1 s</span>
   <select id="speed" aria-label="Playback speed" title="Constant playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
   <label class="repeat" title="Restart both runs together when the longer one ends"><input type="checkbox" id="loop">Loop</label>
  </div>
@@ -234,14 +235,16 @@ dialog{width:min(620px,93vw);border-radius:13px;box-shadow:0 12px 42px #14383e44
  <h3>Playback</h3>
  <p>Playback runs at a constant 0.5×, 1× or 2×. Loop restarts both runs together when the longer recording ends. Enabling the pause below turns off looping.</p>
  <label class="autopause"><input type="checkbox" id="hold"> Pause 0.5 s after clearing</label>
- <h3>Binghamton fault</h3>
- <p>The three-phase fault at bus 71 toward bus 45 starts at 1.000 s and clears at 1.200 s. The line stays in service. All three comparisons stay stable with these fault settings. Watch how long the voltage angle takes to settle.</p>
- <p><strong>2026 vs. 2030</strong> compares bus 71 in NPCC 2026 and NPCC 2030 with GFL-based IBRs at 75% queue dispatch.</p>
- <p><strong>GFM vs. GFL</strong> compares the 2030 models at 75% dispatch. At terminal 1072, the angle settles within 1° of its pre-fault value 2.8&nbsp;s after clearing with GFM and 7.9&nbsp;s after clearing with GFL. The two models also use different current limits.</p>
- <p><strong>Redispatch</strong> compares 62.5% and 75% queue dispatch in the 2030 GFL model. Demand rises with dispatch. Both runs settle within 1° at terminal 1072 in 7.9&nbsp;s.</p>
- <h3>Northport comparison</h3>
- <p>For a different outcome, use the 100&nbsp;ms fault at CE UG (bus 78 toward bus 80). At 62.5% dispatch the 2030 GFL run stays stable. At 75% the rotor angle spread reaches the 180° limit at 1.677&nbsp;s. The Northport plots show voltage at bus 80.</p>
- <p><a href="#binghamton" id="goBing">Binghamton comparison</a> · <a href="#northport" id="goNorth">Northport comparison</a> · <a href="#northport-redispatch" id="goDispatch">Northport redispatch</a></p>
+ <h3>Northport fault replay</h3>
+ <p>The same three-phase fault at CE UG (bus 78 toward bus 80) lasts 100&nbsp;ms in all three comparisons. The plots show voltage at Northport, bus 80.</p>
+ <p><strong>2026 vs. 2030</strong> starts with the 2026 grid on the left. It stays stable. On the right, the 2030 GFL case at 75% queue dispatch reaches the 180° rotor angle spread limit at 1.677&nbsp;s.</p>
+ <p>The next two comparisons put that same 2030 GFL case on the left.</p>
+ <p><strong>2030 vs. Redispatch</strong> lowers queue dispatch to 62.5% on the right. Demand also falls under this scenario. The system stays stable.</p>
+ <p><strong>2030 vs. GFM</strong> keeps dispatch at 75% and uses grid-forming controls for the new resources on the right. This run also stays stable. The current limits differ between the two control models.</p>
+ <p><a href="#northport" id="goNorth">2026 vs. 2030</a> · <a href="#northport-redispatch" id="goDispatch">2030 vs. Redispatch</a> · <a href="#northport-controls" id="goControls">2030 vs. GFM</a></p>
+ <h3>Binghamton fault replay</h3>
+ <p>For the 200&nbsp;ms fault at bus 71 toward bus 45, all three comparisons stay stable. Compare settling times at terminal 1072. The voltage angle returns to within 1° of its pre-fault value and stays there after 7.9&nbsp;s with GFL and 2.8&nbsp;s with GFM at 75% dispatch. Both GFL dispatch levels settle in about 7.9&nbsp;s.</p>
+ <p><a href="#binghamton" id="goBing">Binghamton comparison</a> · <a href="#binghamton-controls" id="goBingControls">Binghamton GFL vs. GFM</a></p>
  <h3>Models and dispatch</h3>
  <p>The NPCC 2026 update is the reference. NPCC 2030 represents hypothetical interconnections. The queue schedule sets the output of 41 new equivalents. Demand rises with that schedule. The IBR percentage includes storage and measures the share of real power generated by inverter-based resources.</p>
  <p>At equal dispatch the future cases start from matching power flows. The new inverter-based resources (IBRs) use grid-following (GFL) or grid-forming (GFM) controls. The GFL-based IBRs have a 1.2 pu current limit and the GFM-based IBRs have a 2.0 pu limit. Existing GFL-based IBRs keep their controls. The comparison therefore includes both control and current-limit effects.</p>
@@ -334,7 +337,13 @@ const offline=$('runs')?JSON.parse($('runs').textContent):null;
 const models=[['updated-base','NPCC 2026'],['future-gfl','NPCC 2030 · GFL-based IBRs'],['future-gfm','NPCC 2030 · GFM-based IBRs'],['original-base','NPCC 2013 Benchmark']];
 const rates=[['queue25','25'],['queue37p5','37.5'],['half','50'],['queue62p5','62.5'],['queue75','75'],['queue87p5','87.5'],['full','100']];
 const flt={CE78:[78,80],NP80:[80,78],BI71:[71,45],ED43:[43,44],BI69:[69,71]};
-const presets=[['updated-base','queue75','future-gfl','queue75'],['future-gfm','queue75','future-gfl','queue75'],['future-gfl','queue62p5','future-gfl','queue75']];
+// Keep the original 2030 operating point identical across the three comparisons.
+const gfl2030=['future-gfl','queue75'];
+const presets=[
+ ['updated-base','',...gfl2030],
+ [...gfl2030,'future-gfl','queue62p5'],
+ [...gfl2030,'future-gfm','queue75']
+];
 const NAMES={78:'CE UG',79:'RAV A-3',80:'Northport',43:'Edic',44:'Porter',45:'Porter',71:'Binghamton',69:'Binghamton'};
 const cache=new Map(),img=new Image();
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
@@ -347,7 +356,7 @@ const pcs=['left','right'].map((key,j)=>{
  return {el,model,rate,q,map:q('map'),wave:q('wave'),ink:j?'#ac4818':'#007668'};
 });
 if(offline){$('home').textContent='NPCC · Offline';$('home').removeAttribute('href');$('source').href='https://zhangzia.github.io/zhang-lab/npcc-2026/#matlab-cases';$('source').textContent='Online case catalog ↗'}
-let metric='angle',mapLimit=20,selected=1072,time=0,duration=11.2,on=1,off=1.2,marker=1.7,token=0,ready=false,playing=false,prev=0,raf=0,view={x:500,y:337,z:1},autoHeld=false;
+let metric='vm',mapLimit=20,selected=80,time=0,duration=11.1,on=1,off=1.1,marker=1.6,token=0,ready=false,playing=false,prev=0,raf=0,view={x:500,y:337,z:1},autoHeld=false;
 const pointsByModel=new Map();
 const setRate=(p,v)=>{
  const future=p.model.value.startsWith('future-');
@@ -790,15 +799,16 @@ img.onload=draw;
 if(NP)img.src=offline?'data:image/jpeg;base64,'+NP.map:'assets/basemap.jpg';
 function demo(){
  const hash=location.hash.toLowerCase();
- const north=hash==='#northport'||hash==='#northport-redispatch';
- const preset=({'#binghamton-controls':1,'#binghamton-redispatch':2,'#northport-redispatch':2})[hash]??0;
+ const [,site='northport',comparison='base']=hash.match(/^#(binghamton|northport)(?:-(redispatch|controls))?$/)||[];
+ const north=site==='northport';
+ const preset={base:0,redispatch:1,controls:2}[comparison];
  $('fault').value=north?'CE78':'BI71';$('cycles').value=north?'6':'12';
  metric=$('signal').value=north?'vm':'angle';selected=north?80:preset===0?71:1072;
  mapLimit=20;$('angleScale').value='20';$('yRange').value='20';
  view={x:500,y:337,z:1};
  setPreset(preset);
 }
-for(const link of [$('goNorth'),$('goBing'),$('goDispatch')])link.onclick=e=>{
+for(const link of $all('#notes a[href^="#"]'))link.onclick=e=>{
  e.preventDefault();$('notes').close();
  if(location.hash===link.hash)demo();else location.hash=link.hash;
 };
